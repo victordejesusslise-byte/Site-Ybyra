@@ -393,6 +393,10 @@ button{font:inherit;color:inherit}
 .pecas-esquema.em-linha{margin-top:14px}
 .pecas-esquema.em-linha dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
 @media (max-width:760px){.esquema-lado{grid-template-columns:1fr}.pecas-esquema.em-linha dl{grid-template-columns:1fr}}
+/* Os dois esquemas do módulo RFID (P0 de hoje e UHF planejado): só o escolhido aparece */
+.versao-esq[hidden]{display:none}
+/* Observação curta embaixo de um fluxo */
+.obs{font-size:.9rem;color:var(--tinta2);margin-top:10px;max-width:72ch}
 .figura-rolo{overflow-x:auto;scrollbar-width:none}
 .figura-rolo::-webkit-scrollbar{display:none}
 @media (max-width:760px){.figura-rolo{margin-inline:-18px;padding-inline:18px}.figura-rolo .figura{min-width:820px}}
@@ -479,7 +483,7 @@ footer .pagina{display:grid;gap:6px}
         <p class="rotulo">Qualidade e gestão ferroviária</p>
         <h1>Rastreamento e controle de dormentes de madeira</h1>
         <p class="tese">O YBYRA acompanha cada peça desde o pedido ao fornecedor, passando pela chegada no pátio, pelo armazém e pela classificação, até o trecho da linha onde ela está e o momento da troca. Cada peça recebe uma etiqueta de rádio (RFID) com um número exclusivo.</p>
-        <p class="situacao"><b>Situação hoje:</b> o sistema já funciona no computador e no celular, com dados de demonstração. Em desenvolvimento: o módulo RFID e as etiquetas, o carro de inspeção com a câmera, o envio automático da pistola NIR e duas das três IAs.</p>
+        <p class="situacao"><b>Situação hoje:</b> o sistema já funciona no computador e no celular, com dados de demonstração, e o módulo RFID já lê e grava as etiquetas pelo app, numa versão reduzida. Em desenvolvimento: o módulo RFID definitivo, o carro de inspeção com a câmera, o envio automático da pistola NIR e duas das três IAs.</p>
         <div class="acoes">
           <a class="botao" href="#fluxo" data-ir="fluxo">Ver o fluxo</a>
           <a class="botao vazado" href="#sistema" data-ir="sistema">Como o sistema funciona</a>
@@ -519,7 +523,7 @@ footer .pagina{display:grid;gap:6px}
         <div><b>13</b><span>etapas na vida de um dormente</span></div>
         <div><b>5</b><span>cargos, cada um com o seu acesso</span></div>
         <div><b>6</b><span>tecnologias de apoio: 3 IAs e 3 aparelhos</span></div>
-        <div><b>293</b><span>testes automáticos, que conferem as regras do sistema</span></div>
+        <div><b>383</b><span>testes automáticos, que conferem as regras do sistema</span></div>
       </div>
     </div>
 
@@ -691,8 +695,9 @@ footer .pagina{display:grid;gap:6px}
           </div>
         </div>
         <p class="dica-lado ate-959">Arraste para o lado para ver o fluxo inteiro.</p>
+        <p class="obs">A escolha da etiqueta pela força do sinal vale para o módulo definitivo, em UHF. O protótipo P0 de hoje lê de perto, sem medir o sinal.</p>
         <div class="figura-rolo" tabindex="0" aria-label="Desenho do fluxo do módulo RFID no celular" style="margin-top:16px">
-          <figure class="figura"><a href="assets/fluxo-modulo-rfid.png"><img src="assets/fluxo-modulo-rfid.png" alt="Desenho do módulo RFID: o celular, a placa ESP32-C3, o leitor RFID UHF e a etiqueta do dormente." width="1200" height="440" loading="lazy"></a><figcaption>Como as partes se ligam: o celular e a placa ESP32-C3 pelo USB-C, que leva dados e energia; a placa e o leitor pela ligação serial (UART: TX, RX, 3V3 e GND); o leitor e a etiqueta por rádio UHF, de 860 a 960 MHz.</figcaption></figure>
+          <figure class="figura"><a href="assets/fluxo-modulo-rfid.png"><img src="assets/fluxo-modulo-rfid.png" alt="Desenho do módulo RFID: o celular, a placa ESP32-C3, o leitor RFID UHF e a etiqueta do dormente." width="1200" height="440" loading="lazy"></a><figcaption>O módulo definitivo, em UHF: o celular e a placa ESP32-C3 se ligam pelo USB-C, que leva dados e energia; a placa e o leitor, pela ligação serial (UART: TX, RX, 3V3 e GND); o leitor e a etiqueta, por rádio UHF, de 860 a 960 MHz. No protótipo P0 de hoje, a placa fala com um leitor NFC (PN532) pelo SPI, e a etiqueta é NFC, de 13,56 MHz.</figcaption></figure>
         </div>
         <p class="dica-lado">Arraste para o lado para ver o desenho inteiro.</p>
       </div>
@@ -773,7 +778,7 @@ footer .pagina{display:grid;gap:6px}
             <li>Sem internet, guarda a troca, a recusa, a inspeção e a vistoria do alerta e envia quando a rede volta. O armazém e o cadastro precisam de rede.</li>
             <li>Cada registro leva uma identificação do aparelho e a hora em que foi feito: enviado duas vezes, entra uma só.</li>
             <li>Consulta a peça sem rede, com uma cópia da linha guardada no aparelho.</li>
-            <li>Conversa com o módulo RFID para ler e gravar a etiqueta (hoje, com o módulo simulado).</li>
+            <li>Conversa com o módulo RFID pelo USB-C para ler e gravar a etiqueta. No navegador do computador, o leitor é simulado.</li>
             <li>Com rede, fica ao vivo: a tela atualiza sozinha.</li>
           </ul></div>
       </div>
@@ -806,7 +811,7 @@ footer .pagina{display:grid;gap:6px}
       <p class="sub">Cinco cargos. Cada um vê só o menu do seu trabalho. Os números são as etapas do fluxo.</p>
       <div class="fileira">
         <div class="cartao"><h3>Operador de pátio</h3><p>Cuida da peça no pátio: acompanha os pedidos, registra a chegada da carga e fotografa a placa do feixe, cadastra cada peça com a etiqueta, guarda nas pilhas, confere os armazéns e separa a peça nova para a troca. Também envia as notas fiscais e o estoque pelas planilhas.</p><p class="mono">Etapas 01 02 03 05 06 12</p></div>
-        <div class="cartao"><h3>Especialista</h3><p>Cuida da qualidade da madeira: verifica cada peça que chega, faz o boletim de recebimento da carga (um PDF), classifica a espécie e a classe com apoio da pistola NIR, de infravermelho, e gera o relatório ambiental do mês: o estoque de madeira por espécie, para os órgãos ambientais.</p><p class="mono">Etapas 04 07</p></div>
+        <div class="cartao"><h3>Especialista</h3><p>Cuida da qualidade da madeira: verifica cada peça que chega, faz o boletim de recebimento da carga (um PDF), confirma a espécie de cada peça com apoio da pistola NIR, de infravermelho, e gera o relatório ambiental do mês: o estoque de madeira por espécie, para os órgãos ambientais.</p><p class="mono">Etapas 04 07</p></div>
         <div class="cartao"><h3>Operador da via</h3><p>Trabalha em campo: acompanha a passagem da noite e o mapa do trecho, vai ver os alertas e registra o que viu com foto, e faz a troca com a peça que o pátio separou, ou recusa com motivo e foto. Não decide o alerta: quem decide é o técnico.</p><p class="mono">Etapas 08 09 13</p></div>
         <div class="cartao"><h3>Técnico</h3><p>Decide no campo: confere o alerta no local e fecha ou descarta, faz a inspeção e dá a nota da peça, pede a troca e, pela regra de hoje, também pode aprová-la, decide as recusas da via e cuida das etiquetas sem cadastro.</p><p class="mono">Etapas 08 09 10 11</p></div>
         <div class="cartao"><h3>Supervisor</h3><p>Acompanha tudo: aprova as trocas, vê pedidos, armazém e via juntos, lê os indicadores e o relatório ambiental e cuida dos cadastros (empresas, contratos, trechos, parâmetros e leitores) e dos usuários.</p><p class="mono">Etapa 11</p></div>
@@ -865,9 +870,9 @@ footer .pagina{display:grid;gap:6px}
       <div class="legenda"><span><span class="estado feito">Implementado</span> funciona hoje</span><span><span class="estado parcial">Parcial</span> uma parte pronta, outra não</span><span><span class="estado andamento">Em desenvolvimento</span> a peça principal ainda em construção</span></div>
     </div>
     <div class="fileira">
-      <article class="cartao ia"><div class="cab"><h2>Módulo RFID no celular</h2><span class="estado andamento">Em desenvolvimento</span></div>
+      <article class="cartao ia"><div class="cab"><h2>Módulo RFID no celular</h2><span class="estado feito">Implementado</span></div>
           <p>Um aparelho próprio, encaixado no celular, que lê e grava as etiquetas. O celular é a tela.</p>
-          <dl><dt>Regra</dt><dd>A gravação é rigorosa: grava, relê e compara. Se não bater, não vale.</dd><dt>Hoje</dt><dd>O módulo e a etiqueta estão em desenvolvimento. Enquanto isso, o app testa as telas com um leitor simulado.</dd></dl></article>
+          <dl><dt>Regra</dt><dd>A gravação é rigorosa: grava, relê e compara. Se não bater, não vale.</dd><dt>Hoje</dt><dd>O protótipo P0, uma versão reduzida, já funciona no app: lê, grava e confere a etiqueta. Usa NFC, de 13,56 MHz.</dd><dt>Próxima versão</dt><dd>O módulo definitivo, em RFID UHF, com a meta de ler a pelo menos 2 metros.</dd></dl></article>
       <article class="cartao ia"><div class="cab"><h2>Pistola NIR</h2><span class="estado parcial">Parcial</span></div>
           <p>Um leitor de infravermelho próximo (NIR), apontado para a madeira. Pela luz que ela devolve, estima a espécie, a umidade e propriedades físicas e mecânicas da madeira.</p>
           <dl><dt>Hoje</dt><dd>O especialista informa na tela de classificação a espécie e a umidade que a pistola mediu; a umidade é obrigatória.</dd><dt>Falta</dt><dd>O aparelho mandar a leitura sozinho para o sistema.</dd></dl></article>
@@ -881,7 +886,7 @@ footer .pagina{display:grid;gap:6px}
       <h2>Módulo RFID no celular</h2>
       <p class="sub">O celular é a tela e guarda os dados; o módulo encaixado nele só lê e grava a etiqueta. O fluxo da leitura e da gravação está na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
       <div class="desenho-video">
-        <svg viewBox="100 60 840 730" role="img" aria-label="Desenho: o celular mostra a etiqueta lida, BR0000000039, gravada e relida. Embaixo, ligado pelo USB-C, o módulo UHF envia ondas de rádio até a etiqueta UHF presa ao dormente.">
+        <svg viewBox="100 60 840 730" role="img" aria-label="Desenho: o celular mostra a etiqueta lida, BR0000000039, gravada e relida. Embaixo, ligado pelo USB-C, o módulo RFID envia ondas de rádio até a etiqueta presa ao dormente.">
           <rect class="d-corpo" x="120" y="80" width="280" height="540" rx="36"/>
           <rect class="d-tela" x="140" y="130" width="240" height="420" rx="10"/>
           <text class="d-txt" x="260" y="192" text-anchor="middle" font-size="26" font-weight="700">Etiqueta lida</text>
@@ -891,7 +896,7 @@ footer .pagina{display:grid;gap:6px}
           <rect class="d-conector" x="235" y="620" width="50" height="40"/>
           <text class="d-rotulo" x="300" y="650" font-size="24">USB-C</text>
           <rect class="d-modulo" x="150" y="660" width="220" height="110" rx="14"/>
-          <text class="d-modulo-txt" x="260" y="724" text-anchor="middle" font-size="28" font-weight="700">Módulo UHF</text>
+          <text class="d-modulo-txt" x="260" y="724" text-anchor="middle" font-size="28" font-weight="700">Módulo RFID</text>
           <g class="d-onda" transform="translate(370 715)">
             <path d="M20 -30 A40 40 0 0 1 20 30"/>
             <path d="M50 -50 A70 70 0 0 1 50 50" opacity=".67"/>
@@ -911,13 +916,31 @@ footer .pagina{display:grid;gap:6px}
           <li>Grava no cadastro (etapa 03) e lê nas outras etapas em que alguém pega a peça</li>
         </ul>
       </div>
-      <div class="esquema-lado">
-        <figure class="figura esquema"><a href="assets/esquema-modulo-rfid.svg"><img src="assets/esquema-modulo-rfid.svg" alt="Esquema elétrico do módulo RFID: placa ESP32-C3, leitor YRM100, resistores e capacitores." width="1310" height="1070" loading="lazy"></a><figcaption>Esquema elétrico do módulo RFID, versão 1.0. Toque para ampliar.</figcaption></figure>
+      <!-- Dois esquemas: o protótipo P0, que funciona hoje, e o módulo UHF, a próxima versão. Um botão para cada; só o escolhido fica à mostra. -->
+      <div class="escolha" role="group" aria-label="Escolher a versão do módulo" style="margin-top:16px">
+        <button type="button" data-esq="p0" aria-pressed="true">Hoje: protótipo P0 (NFC)</button>
+        <button type="button" data-esq="uhf" aria-pressed="false">Próxima versão: UHF</button>
+      </div>
+      <div class="esquema-lado versao-esq" id="esq-p0">
+        <figure class="figura esquema"><a href="assets/esquema-rfid-p0.svg"><img src="assets/esquema-rfid-p0.svg" alt="Esquema elétrico do protótipo P0: placa ESP32-C3 ligada ao leitor NFC PN532 pelo SPI, com o resistor R5." width="1200" height="740" loading="lazy"></a><figcaption>Esquema elétrico do protótipo P0, a versão reduzida que já funciona no app, versão 1.0. Toque para ampliar.</figcaption></figure>
         <div class="pecas-esquema">
           <p class="rotulo">O que tem no esquema</p>
           <dl>
-            <div><dt>ESP32-C3 SuperMini</dt><dd>A placa que recebe os comandos do celular e controla o leitor.</dd></div>
-            <div><dt>YRM100</dt><dd>O leitor RFID UHF (rádio de 860 a 960 MHz), que lê e grava a etiqueta.</dd></div>
+            <div><dt>ESP32-C3 SuperMini</dt><dd>A placa que recebe os comandos do celular pelo USB-C e controla o leitor. Wi-Fi e Bluetooth ficam desligados.</dd></div>
+            <div><dt>PN532</dt><dd>O leitor NFC, de 13,56 MHz, que lê e grava a etiqueta de perto.</dd></div>
+            <div><dt>GPIO4 a GPIO7</dt><dd>A ligação SPI com o leitor: SCK, MISO, MOSI e SS.</dd></div>
+            <div><dt>R5, de 10 kΩ</dt><dd>Entre o 3V3 e o SS: mantém o leitor quieto enquanto a placa não o chama.</dd></div>
+            <div><dt>5V e GND</dt><dd>A alimentação do leitor, que vem do celular pelo USB-C.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="esquema-lado versao-esq" id="esq-uhf" hidden>
+        <figure class="figura esquema"><a href="assets/esquema-modulo-rfid.svg"><img src="assets/esquema-modulo-rfid.svg" alt="Esquema elétrico do módulo UHF planejado: placa ESP32-C3, leitor YRM100, resistores e capacitores." width="1310" height="1070" loading="lazy"></a><figcaption>Esquema elétrico do módulo UHF, a próxima versão (planejada), versão 1.0. Toque para ampliar.</figcaption></figure>
+        <div class="pecas-esquema">
+          <p class="rotulo">O que tem no esquema</p>
+          <dl>
+            <div><dt>ESP32-C3 SuperMini</dt><dd>A mesma placa do P0, que recebe os comandos do celular e controla o leitor.</dd></div>
+            <div><dt>YRM100</dt><dd>O leitor RFID UHF (rádio de 860 a 960 MHz), que lê e grava a etiqueta. A meta é ler a pelo menos 2 metros.</dd></div>
             <div><dt>R1 e R2, de 470 Ω</dt><dd>No caminho da ligação serial (UART), entre a placa e o leitor.</dd></div>
             <div><dt>R3, de 1 kΩ, e R4, de 10 kΩ</dt><dd>No pino EN do leitor.</dd></div>
             <div><dt>C2, de 10 µF, e C3, de 100 nF</dt><dd>Na alimentação do leitor.</dd></div>
@@ -1015,7 +1038,7 @@ footer .pagina{display:grid;gap:6px}
     <div class="bloco-titulo">
       <p class="rotulo">Visualização</p>
       <h1>A via em 3D</h1>
-      <p>Um trecho de via com os dormentes de madeira, as etiquetas e o carro de inspeção. Arraste para girar e aproxime com a roda do mouse ou com dois dedos. Os botões Girar, Aproximar e Afastar fazem o mesmo, e pelo teclado também valem as setas e as teclas + e −. Selecione um dormente, ou abra a lista, para ver a ficha. A etiqueta pisca quando o carro faz a leitura; a que não responde fica cinza, com um ponto de interrogação. Os dados são de exemplo.</p>
+      <p>Um trecho de via com os dormentes de madeira, as etiquetas e o carro de inspeção. Arraste para girar e aproxime com a roda do mouse ou com dois dedos. Os botões Girar, Aproximar e Afastar fazem o mesmo, e pelo teclado também valem as setas e as teclas + e −. Selecione um dormente, ou abra a lista, para ver a ficha. A etiqueta pisca quando o carro faz a leitura; a que não responde fica cinza, com um ponto de interrogação. Os dados são de exemplo. O módulo RFID e a pistola NIR entram na cena quando os modelos 3D deles ficarem prontos.</p>
     </div>
     <div class="cena3d" id="cena3d"><p>Carregando a cena…</p></div>
   </div>
@@ -1227,13 +1250,13 @@ footer .pagina{display:grid;gap:6px}
   // As 13 etapas: cada uma vira um dormente na via. Para cada etapa: nome, quem faz, quem faz em poucas letras
   // (o que vai embaixo do dormente), o que acontece e a tecnologia de apoio. Conferido no código do sistema em 2026-11-11.
   const ETAPAS = [
-    ['Pedido', 'Operador de pátio', 'Op. pátio', 'Pedido ao fornecedor por espécie, comprimento e classe. No máximo 20% de 2ª classe, medido em m³.', ''],
+    ['Pedido', 'Operador de pátio', 'Op. pátio', 'Pedido ao fornecedor, item por item: comprimento, classe e, se quiser, a espécie. A classe de cada peça vem do pedido. No máximo 20% de 2ª classe, medido em m³.', ''],
     ['Chegada da carga', 'Operador de pátio', 'Op. pátio', 'A carga chega em feixes de 14 ou 20 peças, com a nota fiscal. O operador fotografa a placa do feixe; o sistema lê o texto e confere com o pedido, e o operador confirma.', 'Leitura da placa por foto (OCR)'],
     ['Cadastro com a etiqueta', 'Operador de pátio', 'Op. pátio', 'Cada peça ganha uma etiqueta RFID e um código. A gravação só vale se a releitura da etiqueta bater.', 'Módulo RFID'],
     ['Verificação de qualidade', 'Especialista', 'Especialista', 'Peça a peça. Ataque biológico (fungo ou inseto) ou rachadura reprova sozinho: a etiqueta é desativada e a peça volta ao fornecedor.', 'Módulo RFID'],
     ['Conferência', 'Operador de pátio', 'Op. pátio', 'O operador lê as etiquetas do lote com o celular e vê quais peças responderam e quais não. Cada armazém também é conferido, pilha a pilha.', 'Módulo RFID'],
     ['Armazém', 'Operador de pátio', 'Op. pátio', 'A peça vai para uma pilha. Sai primeiro a que entrou primeiro.', 'Módulo RFID'],
-    ['Classificação da madeira', 'Especialista', 'Especialista', 'O especialista confirma a espécie que veio na placa ou corrige. A classe vem da espécie: 1ª para a via com mais trens, 2ª para o pátio. Com a pistola NIR, a umidade é obrigatória.', 'Pistola NIR (infravermelho próximo)'],
+    ['Classificação da madeira', 'Especialista', 'Especialista', 'O especialista confirma a espécie que veio na placa ou corrige. A classe não muda com a espécie: ela vem do pedido (1ª para a via com mais trens, 2ª para o pátio). Com a pistola NIR, a umidade é obrigatória.', 'Pistola NIR (infravermelho próximo)'],
     ['Passagem da noite', 'Operador da via e técnico', 'Op. via e técnico', 'Daqui até a etapa 11, a peça é a que já está na via. À noite, o carro de inspeção passa pela linha e lê as etiquetas; no futuro, também filma os dormentes.', 'Carro de inspeção'],
     ['Alertas', 'Operador da via e técnico', 'Op. via e técnico', 'Um alerta abre quando os sensores do carro acusam rachadura, peça fora de posição ou etiqueta que não responde e, no futuro, quando a câmera vir rachadura, fenda ou quebra. O operador da via vai ao ponto e registra o que viu, com foto.', 'Carro de inspeção'],
     ['Inspeção', 'Técnico', 'Técnico', 'O técnico vai ao ponto, segue a lista de conferência com foto e dá a nota da peça: Bom, Regular, Ruim ou Crítico. Se a peça for reprovada, ele pede a troca.', 'Módulo RFID'],
@@ -1243,7 +1266,7 @@ footer .pagina{display:grid;gap:6px}
   ];
   // No dormente vai um nome curto, para as 13 etapas caberem na largura do site; o nome inteiro aparece embaixo.
   // Em Conferência vai a entidade &shy; (hífen opcional): se a palavra não couber no dormente, quebra com hífen, nunca no meio da letra.
-  const CURTOS = ['Pedido', 'Chegada', 'Cadastro', 'Qualidade', 'Confe&shy;rência', 'Armazém', 'Classe', 'Passagem', 'Alertas', 'Inspeção', 'Aprovação', 'Separação', 'Troca'];
+  const CURTOS = ['Pedido', 'Chegada', 'Cadastro', 'Qualidade', 'Confe&shy;rência', 'Armazém', 'Espécie', 'Passagem', 'Alertas', 'Inspeção', 'Aprovação', 'Separação', 'Troca'];
   // De qual peça é a etapa: a nova (01 a 07), a da via que vai sair (08 a 11) ou a troca, quando a nova entra no lugar (12 e 13).
   const zona = (i) => (i < 7 ? 'Peça nova' : i < 11 ? 'Peça da via, que vai sair' : 'Troca: a peça nova entra na via');
   const trilhos = document.getElementById('trilhos');
@@ -1295,6 +1318,12 @@ footer .pagina{display:grid;gap:6px}
     aparelhos.forEach((o) => o.setAttribute('aria-pressed', o === b));
     document.querySelectorAll('.aparelho').forEach((p) => { p.hidden = p.id !== 'ap-' + b.dataset.ap; });
     requestAnimationFrame(conferirRolos);
+  }));
+  // Os esquemas do módulo RFID: o protótipo P0 (hoje) ou o módulo UHF (próxima versão); só o escolhido fica à mostra.
+  const esquemas = [...document.querySelectorAll('[data-esq]')];
+  esquemas.forEach((b) => b.addEventListener('click', () => {
+    esquemas.forEach((o) => o.setAttribute('aria-pressed', o === b));
+    document.querySelectorAll('.versao-esq').forEach((p) => { p.hidden = p.id !== 'esq-' + b.dataset.esq; });
   }));
   // O fluxograma se desenha na ordem do caminho.
   document.querySelectorAll('.fx').forEach((f) => [...f.querySelectorAll('.no,.dec,.seta,.haste')].forEach((el, i) => el.style.setProperty('--i', i)));

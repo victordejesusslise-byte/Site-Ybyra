@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 80 1200 740" width="1200" height="740" font-family="Arial, Helvetica, sans-serif">
+  <title>Esquema elétrico do protótipo RFID P0, versão 1.0</title>
+  <desc>ESP32-C3 SuperMini ligada ao leitor NFC PN532 pelo SPI: GPIO4 no SCK, GPIO5 no MISO, GPIO6 no MOSI e GPIO7 no SS. R5 (10 quilo-ohms) liga o 3V3 ao SS. O 5V da placa vai ao VCC do leitor, e o GND ao GND. Redesenho do esquema do EasyEDA de 2026-11-12; o GND, que no original termina solto, está ligado como no repasse técnico do protótipo.</desc>
+  <rect x="130" y="80" width="1200" height="740" fill="#FFFFFF"/>
+
+  <!-- fios -->
+  <g fill="none" stroke="#008000" stroke-width="3" stroke-linejoin="miter">
+    <!-- 3V3 até o R5 -->
+    <path d="M262,522 H235 V230 H640"/>
+    <!-- do R5 ao GPIO7, passando pelo ponto do SS -->
+    <path d="M730,230 H760 V522 H607"/>
+    <!-- SS -->
+    <path d="M760,492 H955"/>
+    <!-- GPIO6 no MOSI e GPIO5 no MISO -->
+    <path d="M607,552 H790 V522 H955"/>
+    <path d="M607,582 H820 V552 H955"/>
+    <!-- GND e 5V por cima -->
+    <path d="M262,552 H190 V150 H940 V432 H955"/>
+    <path d="M262,582 H160 V120 H920 V462 H955"/>
+    <!-- GPIO4 no SCK, por baixo -->
+    <path d="M262,492 H212 V780 H900 V582 H955"/>
+  </g>
+
+  <!-- componentes -->
+  <g fill="none" stroke="#8B0000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- R5, deitado -->
+    <path d="M640,230 l7.5,-12 l15,24 l15,-24 l15,24 l15,-24 l15,24 l7.5,-12"/>
+    <!-- ESP32-C3 SuperMini: corpo e pinos -->
+    <rect x="297" y="345" width="275" height="260"/>
+    <path d="M262,372 H297 M262,402 H297 M262,432 H297 M262,462 H297 M262,492 H297 M262,522 H297 M262,552 H297 M262,582 H297"/>
+    <path d="M572,372 H607 M572,402 H607 M572,432 H607 M572,462 H607 M572,492 H607 M572,522 H607 M572,552 H607 M572,582 H607"/>
+    <circle cx="560" cy="594" r="4" stroke-width="2"/>
+    <!-- PN532: corpo, pinos do lado e o conector de baixo (sem ligação) -->
+    <rect x="990" y="345" width="300" height="275" rx="6"/>
+    <path d="M955,372 H990 M955,402 H990 M955,432 H990 M955,462 H990 M955,492 H990 M955,522 H990 M955,552 H990 M955,582 H990"/>
+    <path d="M1150,620 V650 M1180,620 V650 M1210,620 V650 M1240,620 V650"/>
+  </g>
+
+  <!-- ponto de ligação: o SS encontra o R5 e o GPIO7 -->
+  <circle cx="760" cy="492" r="6" fill="#8B0000"/>
+
+  <!-- textos -->
+  <g fill="#1F2E9A" font-size="22">
+    <text x="685" y="190" text-anchor="middle">R5</text><text x="685" y="214" text-anchor="middle">10k</text>
+    <text x="415" y="304">ESP32</text><text x="415" y="330">ESP32C3-SuperMini</text>
+    <text x="990" y="306">U2</text><text x="990" y="332">PN532 NFC RFID MODULE V4</text>
+  </g>
+  <g fill="#1F2E9A" font-size="21">
+    <text x="318" y="380">GPIO0</text><text x="318" y="410">GPIO1</text><text x="318" y="440">GPIO2</text><text x="318" y="470">GPIO3</text>
+    <text x="318" y="500">GPIO4</text><text x="318" y="530">3V3</text><text x="318" y="560">GND</text><text x="318" y="590">5V</text>
+    <g text-anchor="end">
+      <text x="552" y="380">GPIO21</text><text x="552" y="410">GPIO20</text><text x="552" y="440">GPIO10</text><text x="552" y="470">GPIO9</text>
+      <text x="552" y="500">GPIO8</text><text x="552" y="530">GPIO7</text><text x="552" y="560">GPIO6</text><text x="552" y="590">GPIO5</text>
+    </g>
+    <text x="998" y="380">RSTO</text><text x="998" y="410">IRQ</text><text x="998" y="440">GND</text><text x="998" y="470">VCC</text>
+    <text x="998" y="500">SS</text><text x="998" y="530">MOSI</text><text x="998" y="560">MISO</text><text x="998" y="590">SCK</text>
+    <g font-size="17">
+      <text transform="rotate(-90 1157 612)" x="1157" y="612">GND</text><text transform="rotate(-90 1187 612)" x="1187" y="612">VCC</text>
+      <text transform="rotate(-90 1217 612)" x="1217" y="612">SDA</text><text transform="rotate(-90 1247 612)" x="1247" y="612">SCL</text>
+    </g>
+  </g>
+  <g fill="#1F2E9A" font-size="16">
+    <g text-anchor="end">
+      <text x="290" y="367">9</text><text x="290" y="397">10</text><text x="290" y="427">11</text><text x="290" y="457">12</text>
+      <text x="290" y="487">13</text><text x="290" y="517">14</text><text x="290" y="547">15</text><text x="290" y="577">16</text>
+    </g>
+    <text x="580" y="367">8</text><text x="580" y="397">7</text><text x="580" y="427">6</text><text x="580" y="457">5</text>
+    <text x="580" y="487">4</text><text x="580" y="517">3</text><text x="580" y="547">2</text><text x="580" y="577">1</text>
+    <g text-anchor="end">
+      <text x="985" y="367">8</text><text x="985" y="397">7</text><text x="985" y="427">6</text><text x="985" y="457">5</text>
+      <text x="985" y="487">4</text><text x="985" y="517">3</text><text x="985" y="547">2</text><text x="985" y="577">1</text>
+    </g>
+    <text x="1145" y="672" text-anchor="middle">9</text><text x="1180" y="672" text-anchor="middle">10</text>
+    <text x="1210" y="672" text-anchor="middle">11</text><text x="1240" y="672" text-anchor="middle">12</text>
+  </g>
+  <text x="1205" y="470" fill="#1F2E9A" font-size="30" font-weight="700" text-anchor="middle">PN532</text>
+</svg>
