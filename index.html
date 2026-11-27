@@ -535,7 +535,7 @@ footer .pagina{display:grid;gap:6px}
         <a href="#sistema" data-ir="sistema"><b>Sistema</b><span>Como o sistema funciona: as partes, computador e celular, segurança, os cargos e o código da peça.</span></a>
         <a href="#hardware" data-ir="hardware"><b>Hardware</b><span>O módulo RFID, a pistola NIR e o carro de inspeção, com o desenho e o esquema do módulo e da pistola.</span></a>
         <a href="#ias" data-ir="ias"><b>IAs</b><span>A leitura da placa, a IA do dormente e a IA da espécie, e como elas aprendem.</span></a>
-        <a href="#via3d" data-ir="via3d"><b>3D</b><span>Um trecho de via com os dormentes, as etiquetas e o carro de inspeção.</span></a>
+        <a href="#via3d" data-ir="via3d"><b>3D</b><span>Um trecho de via com os dormentes, as etiquetas e o carro de inspeção, e a garra do módulo RFID, com a eletrônica por dentro.</span></a>
         <a href="#design" data-ir="design"><b>Design</b><span>Cores, letras, regras de uso e telas reais do sistema.</span></a>
       </div>
     </div>
@@ -916,6 +916,20 @@ footer .pagina{display:grid;gap:6px}
           <li>Grava no cadastro (etapa 03) e lê nas outras etapas em que alguém pega a peça</li>
         </ul>
       </div>
+      <!-- A foto do protótipo P0 de verdade, preso ao celular, com o que se vê nela -->
+      <div class="esquema-lado">
+        <figure class="figura foto"><a href="assets/fotos/modulo-p0-no-celular.jpg"><img src="assets/fotos/modulo-p0-no-celular.jpg" alt="O protótipo P0 preso ao celular: caixa preta com a placa furada, o leitor vermelho e a ESP32-C3." width="1080" height="1240" loading="lazy"></a><figcaption>O protótipo P0 montado no celular. Toque para ampliar.</figcaption></figure>
+        <div class="pecas-esquema">
+          <p class="rotulo">O que se vê na foto</p>
+          <dl>
+            <div><dt>A caixa preta</dt><dd>É a garra, impressa em 3D: guarda a eletrônica e fica presa ao celular. A aba <a href="#via3d" data-ir="via3d">3D</a> mostra as três peças dela.</dd></div>
+            <div><dt>A placa verde</dt><dd>A placa furada, onde as peças são ligadas.</dd></div>
+            <div><dt>Os pontinhos da placa</dt><dd>Cada furo tem um anel de cobre em volta. É nesse anel que se solda a perna de uma peça ou um fio: a solda prende a perna ao cobre e leva o sinal elétrico.</dd></div>
+            <div><dt>O leitor vermelho</dt><dd>O PN532, que lê e grava a etiqueta NFC.</dd></div>
+            <div><dt>A placa preta pequena</dt><dd>A ESP32-C3, com a entrada USB-C que liga o módulo ao celular.</dd></div>
+          </dl>
+        </div>
+      </div>
       <!-- Dois esquemas: o protótipo P0, que funciona hoje, e o módulo UHF, a próxima versão. Um botão para cada; só o escolhido fica à mostra. -->
       <div class="escolha" role="group" aria-label="Escolher a versão do módulo" style="margin-top:16px">
         <button type="button" data-esq="p0" aria-pressed="true">Hoje: protótipo P0 (NFC)</button>
@@ -1037,10 +1051,30 @@ footer .pagina{display:grid;gap:6px}
   <div class="pagina">
     <div class="bloco-titulo">
       <p class="rotulo">Visualização</p>
-      <h1>A via em 3D</h1>
-      <p>Um trecho de via com os dormentes de madeira, as etiquetas e o carro de inspeção. Arraste para girar e aproxime com a roda do mouse ou com dois dedos. Os botões Girar, Aproximar e Afastar fazem o mesmo, e pelo teclado também valem as setas e as teclas + e −. Selecione um dormente, ou abra a lista, para ver a ficha. A etiqueta pisca quando o carro faz a leitura; a que não responde fica cinza, com um ponto de interrogação. Os dados são de exemplo. O módulo RFID e a pistola NIR entram na cena quando os modelos 3D deles ficarem prontos.</p>
+      <h1>Em 3D</h1>
+      <p>Duas cenas: um trecho de via com os dormentes, as etiquetas e o carro de inspeção, e a garra do módulo RFID, em três peças, com a eletrônica por dentro. Arraste para girar e aproxime com a roda do mouse ou com dois dedos. Os botões Girar, Aproximar e Afastar fazem o mesmo, e pelo teclado também valem as setas e as teclas + e −. O módulo RFID e a pistola NIR entram quando os modelos 3D deles ficarem prontos.</p>
     </div>
+    <!-- Um botão por cena: a via (3d.html) ou a garra (garra3d.html). Só a escolhida carrega, no mesmo quadro. -->
+    <div class="escolha" role="group" aria-label="Escolher a cena 3D">
+      <button type="button" data-cena="via" aria-pressed="true">A via</button>
+      <button type="button" data-cena="garra" aria-pressed="false">A garra</button>
+    </div>
+    <p class="obs" id="obs-cena" style="margin:0 0 12px">Selecione um dormente, ou abra a lista, para ver a ficha. A etiqueta pisca quando o carro faz a leitura; a que não responde fica cinza, com um ponto de interrogação. Os dados são de exemplo.</p>
     <div class="cena3d" id="cena3d"><p>Carregando a cena…</p></div>
+    <!-- A foto do módulo de verdade, para comparar com a garra em 3D: só aparece com "A garra" escolhida -->
+    <div id="foto-garra" hidden>
+      <div class="esquema-lado">
+        <figure class="figura foto"><a href="assets/fotos/modulo-p0-no-celular.jpg"><img src="assets/fotos/modulo-p0-no-celular.jpg" alt="O protótipo P0 preso ao celular: caixa preta com a placa furada, o leitor vermelho e a ESP32-C3." width="1080" height="1240" loading="lazy"></a><figcaption>O módulo de verdade, para comparar com o 3D. Toque para ampliar.</figcaption></figure>
+        <div class="pecas-esquema">
+          <p class="rotulo">O que o 3D mostra</p>
+          <dl>
+            <div><dt>As três peças da garra</dt><dd>A cama segura a placa, e a tampa fecha o fundo. A gaveta é a peça lateral que aparece na foto.</dd></div>
+            <div><dt>A eletrônica por dentro</dt><dd>A placa furada, o leitor NFC vermelho e a ESP32-C3, na mesma posição da foto.</dd></div>
+            <div><dt>O cadastro de uma etiqueta</dt><dd>Aperte "Cadastro de etiqueta" na cena para ver o módulo ler, gravar e conferir uma etiqueta. É uma simulação, com um número de exemplo.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1199,6 +1233,25 @@ footer .pagina{display:grid;gap:6px}
   addEventListener('resize', () => requestAnimationFrame(conferirRolos));
   if (document.fonts) document.fonts.ready.then(conferirRolos);
 
+  // As cenas da aba 3D: a via (com os dormentes e o carro) e a garra (o modelo montagem.step, em três peças).
+  // Cada uma tem a página, o nome para o leitor de tela e o texto que vai acima do quadro.
+  const CENAS = {
+    via: { pagina: '3d.html', titulo: 'A via em 3D', texto: 'Selecione um dormente, ou abra a lista, para ver a ficha. A etiqueta pisca quando o carro faz a leitura; a que não responde fica cinza, com um ponto de interrogação. Os dados são de exemplo.' },
+    garra: { pagina: 'garra3d.html', titulo: 'A garra em 3D', texto: 'O modelo 3D da garra, em três peças: a cama (74 × 105 × 22 mm por fora), a gaveta (65 × 35 × 27 mm) e a tampa (67 × 95 × 19 mm), com a eletrônica do módulo RFID por dentro. Use "Separar as peças" para ver cada uma, esconda uma pelos botões do alto, ou abra o "Cadastro de etiqueta" para ver o módulo ler, gravar e conferir uma etiqueta (simulação).' },
+  };
+  let cenaAtual = 'via';
+  // Trocar de cena troca a página do quadro (só a escolhida carrega) e o texto de cima
+  const botoesCena = [...document.querySelectorAll('[data-cena]')];
+  botoesCena.forEach((b) => b.addEventListener('click', () => {
+    cenaAtual = b.dataset.cena;
+    botoesCena.forEach((o) => o.setAttribute('aria-pressed', o === b));
+    const cena = CENAS[cenaAtual];
+    document.getElementById('obs-cena').textContent = cena.texto;
+    document.getElementById('foto-garra').hidden = cenaAtual !== 'garra';
+    const quadro = document.querySelector('#cena3d iframe');
+    if (quadro) { quadro.src = cena.pagina; quadro.title = cena.titulo; }
+  }));
+
   // Abas: o endereço guarda a aba (#fluxo), então dá para mandar o link de uma parte.
   const abas = [...document.querySelectorAll('.aba')];
   const botoes = [...document.querySelectorAll('.aba-b')];
@@ -1213,7 +1266,8 @@ footer .pagina{display:grid;gap:6px}
     const caixa3d = document.getElementById('cena3d');
     if (id === 'via3d' && !caixa3d.querySelector('iframe')) {
       const quadro = document.createElement('iframe');
-      quadro.src = '3d.html'; quadro.title = 'A via em 3D';
+      const cena = CENAS[cenaAtual];
+      quadro.src = cena.pagina; quadro.title = cena.titulo;
       // Com a cena aberta, o aviso "Carregando a cena…" sai da página (senão o leitor de tela ainda o lê).
       quadro.addEventListener('load', () => { const aviso = caixa3d.querySelector('p'); if (aviso) aviso.remove(); });
       caixa3d.append(quadro);
