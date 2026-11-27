@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YBYRA · a garra em 3D</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo-ybyra-claro.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* A garra em 3D: o modelo montagem.step convertido para GLB (assets/3d/garra.glb), com as três peças: cama, gaveta e tampa,
-   e a eletrônica do módulo RFID por dentro (placa furada, leitor NFC e ESP32-C3), mais um cadastro de etiqueta simulado.
+   e a eletrônica do módulo RFID por dentro (placa de montagem, leitor NFC e ESP32-C3), mais um cadastro de etiqueta simulado.
    As cores e o tema seguem o site: claro por padrão; escuro quando o site está no escuro. */
 :root{--fundo:#F1E9E0;--tinta:#1E2A20;--tinta2:#46524A;--sup:#FBF7F2;--linha:#E2D8C8;--areia:#D5C4A1;--foco:#1E2A20;--ok:#2B7550;--erro:#A8323F;--raio:10px}
 body.noite{--fundo:#121A14;--tinta:#F1E9DF;--tinta2:#D5C4A1;--sup:#1E2A20;--linha:#46584B;--foco:#D5C4A1;--ok:#A9D3AE;--erro:#D9848C}
@@ -58,6 +59,14 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 /* Escondido da tela, mas lido pelo leitor de tela */
 .so-leitor{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (max-width:900px){.sim{top:118px;max-height:calc(100% - 190px)}.dica{display:none}}
+/* Telas bem estreitas (como o quadro da aba 3D no celular): os botões das peças sem a amostra de cor, para caberem numa
+   fileira e sobrar mais lugar para a garra. A peça escondida continua com o nome riscado. */
+@media (max-width:420px){
+  .pecas i{display:none}.pecas,.botoes{gap:4px}
+  .barra button{font-size:.88rem}
+  /* "Separar" e "Cadastro" sozinhos, sem o resto do nome, para os dois botões caberem lado a lado */
+  .barra .longo{display:none}
+}
 @media (max-width:560px){
   .controles{left:10px}.controles button{flex:1;padding:0 6px;justify-content:center}
   .pecas button{padding:0 10px}
@@ -66,6 +75,14 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   .sim li:not(.atual):not(.erro):not(.ultimo){display:none}
   .sim > p.intro{display:none}
   body.sim-aberto .ficha{display:none}
+  /* Com o cadastro aberto, a barra de cima fica só com o botão do cadastro, e os botões do quadro cabem numa fileira:
+     assim sobra lugar para a garra entre a barra e o quadro */
+  body.sim-aberto .pecas,body.sim-aberto #b-separar{display:none}
+  .sim .longo{display:none}
+  .sim .acoes{flex-wrap:nowrap}
+  .sim .acoes button{padding:0 10px;flex:1;justify-content:center}
+  .sim{padding:10px 12px}
+  .sim h2{font-size:.95rem}
 }
 </style>
 <script type="importmap">
@@ -73,7 +90,7 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 </script>
 </head>
 <body>
-<canvas id="cena" tabindex="0" aria-label="A garra em 3D, com a cama, a gaveta, a tampa e, por dentro, a eletrônica do módulo RFID: a placa furada, o leitor NFC e a placa ESP32-C3. As setas para a esquerda e a direita giram a cena; mais e menos, ou as setas para cima e para baixo, aproximam e afastam."></canvas>
+<canvas id="cena" tabindex="0" aria-label="A garra em 3D, com a cama, a gaveta, a tampa e, por dentro, a eletrônica do módulo RFID: a placa de montagem, o leitor NFC e a placa ESP32-C3. As setas para a esquerda e a direita giram a cena; mais e menos, ou as setas para cima e para baixo, aproximam e afastam."></canvas>
 
 <div class="barra">
   <div class="pecas" role="group" aria-label="Mostrar ou esconder cada peça">
@@ -83,8 +100,8 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
     <button type="button" data-peca="eletronica" aria-pressed="true"><i style="background:linear-gradient(135deg,#1B6A4B 50%,#B5202B 50%)"></i>Eletrônica</button>
   </div>
   <div class="botoes">
-    <button type="button" id="b-separar" aria-pressed="false">Separar as peças</button>
-    <button type="button" id="b-cadastro" aria-expanded="false" aria-controls="sim">Cadastro de etiqueta</button>
+    <button type="button" id="b-separar" aria-pressed="false">Separar<span class="longo"> as peças</span></button>
+    <button type="button" id="b-cadastro" aria-expanded="false" aria-controls="sim">Cadastro<span class="longo"> de etiqueta</span></button>
   </div>
 </div>
 
@@ -94,8 +111,8 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   <ol id="sim-passos"></ol>
   <p class="estado" id="sim-estado" role="status" aria-live="polite"></p>
   <div class="acoes">
-    <button type="button" id="sim-ok">Cadastrar a etiqueta</button>
-    <button type="button" id="sim-erro">Simular erro na gravação</button>
+    <button type="button" id="sim-ok">Cadastrar<span class="longo"> a etiqueta</span></button>
+    <button type="button" id="sim-erro">Simular erro<span class="longo"> na gravação</span></button>
     <button type="button" id="sim-fechar">Fechar</button>
   </div>
   <p class="so-leitor" id="sim-voz" role="status" aria-live="polite"></p>
@@ -157,12 +174,12 @@ controles.enableDamping = true;
 controles.enablePan = false;
 
 // O nome de cada parte e o que dizer dela ao tocar. As medidas da cama, da gaveta e da tampa vêm das caixas do arquivo STEP.
-const NOMES = { cama: 'Cama', gaveta: 'Gaveta', tampa: 'Tampa', placa: 'Placa furada', leitor: 'Leitor NFC PN532', esp32: 'Placa ESP32-C3 SuperMini', etiqueta: 'Etiqueta' };
+const NOMES = { cama: 'Cama', gaveta: 'Gaveta', tampa: 'Tampa', placa: 'Placa de montagem', leitor: 'Leitor NFC PN532', esp32: 'Placa ESP32-C3 SuperMini', etiqueta: 'Etiqueta' };
 const DETALHES = {
   cama: 'Medidas por fora: 74 × 105 × 22 mm',
   gaveta: 'Medidas por fora: 65 × 35 × 27 mm',
   tampa: 'Medidas por fora: 67 × 95 × 19 mm',
-  placa: 'Cada furo tem um anel de cobre, onde se solda a perna de uma peça ou um fio. Apoia nos quatro pinos da cama. As soldas e os fios não estão desenhados.',
+  placa: 'A placa onde o leitor e a ESP32-C3 são ligados. Apoia nos quatro pinos da cama.',
   leitor: 'Lê e grava a etiqueta, de perto, em 13,56 MHz. Cerca de 43 × 40 mm.',
   esp32: 'Fala com o celular pelo USB-C e comanda o leitor. Cerca de 23 × 18 mm.',
   etiqueta: 'Etiqueta de teste, NFC. No sistema, cada peça recebe uma, com o número BR.',
@@ -188,17 +205,6 @@ function caixaComTopo(w, h, d, corLado, mapaTopo, rugosidade) {
 }
 function pecaLisa(w, h, d, cor, metal, rugosidade) {
   return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: cor, metalness: metal || 0, roughness: rugosidade || 0.5, emissive: '#D5C4A1', emissiveIntensity: 0 }));
-}
-// Placa furada de 60 × 84 mm: furos a cada 2,54 mm, com o anel de solda em volta
-function texturaPlaca() {
-  const k = 10, c = tela(60 * k, 84 * k), g = c.getContext('2d');
-  g.fillStyle = '#1B6A4B'; g.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < 23; i++) for (let j = 0; j < 33; j++) {
-    const x = (2.06 + i * 2.54) * k, y = (1.36 + j * 2.54) * k;
-    g.fillStyle = '#A9D3BE'; g.beginPath(); g.arc(x, y, 0.95 * k, 0, 7); g.fill();
-    g.fillStyle = '#082418'; g.beginPath(); g.arc(x, y, 0.55 * k, 0, 7); g.fill();
-  }
-  return textura(c);
 }
 // Leitor NFC PN532: placa vermelha, o laço de antena branco em volta, o chip, o cristal e os furos de fixação
 function texturaLeitor() {
@@ -251,12 +257,9 @@ function pintarEtiqueta(estado) {
 function montarEletronica(raiz) {
   const eletronica = new THREE.Group(); eletronica.name = 'eletronica';
 
+  // A placa de baixo vai lisa, sem os furos (o Victor pediu só o hardware: o leitor vermelho e a ESP32-C3, na posição da foto)
   const placa = new THREE.Group(); placa.name = 'placa';
-  const base = caixaComTopo(60, 84, 1.6, '#1B6A4B', texturaPlaca(), 0.7); base.position.set(32, 47, 8.8); placa.add(base);
-  for (const [x, y] of [[5, 8.5], [59, 8.8], [5.2, 86], [58.8, 86]]) {
-    const parafuso = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 1, 20), new THREE.MeshStandardMaterial({ color: '#2B2F33', metalness: 0.7, roughness: 0.4, emissive: '#D5C4A1', emissiveIntensity: 0 }));
-    parafuso.rotation.x = Math.PI / 2; parafuso.position.set(x, y, 10.1); placa.add(parafuso);
-  }
+  const base = pecaLisa(60, 84, 1.6, '#1B6A4B', 0, 0.7); base.position.set(32, 47, 8.8); placa.add(base);
   eletronica.add(placa);
 
   const leitor = new THREE.Group(); leitor.name = 'leitor';
@@ -312,11 +315,10 @@ new GLTFLoader().load('assets/3d/garra.glb', (gltf) => {
   // (O nome "garra_montagem" aparece na cena e nesse nó; por isso o pai da cama, e não a busca pelo nome.)
   montarEletronica(pecas.cama.no.parent);
   pintarEtiqueta('vazia');
-  // Começa do lado por onde a gaveta sai, para ela ficar à vista ao separar
-  camera.position.set(-tamanho * 0.95, tamanho * 0.8, tamanho * 1.2);
-  controles.minDistance = tamanho * 0.5;
-  controles.maxDistance = tamanho * 5;
-  controles.update();
+  medirEsfera(modelo);
+  // Começa do lado por onde a gaveta sai, para ela ficar à vista ao separar; a distância vem do enquadramento
+  camera.position.copy(controles.target).add(new THREE.Vector3(-0.95, 0.8, 1.2));
+  enquadrar(true);
   document.fonts?.ready.then(() => { if (etiqueta) pintarEtiqueta(estadoEtiqueta); });
 }, undefined, () => { document.getElementById('aviso').hidden = false; });
 
@@ -335,15 +337,131 @@ botaoSeparar.addEventListener('click', () => {
   alvoSeparar = alvoSeparar ? 0 : 1;
   if (semMovimento) separar = alvoSeparar;
   botaoSeparar.setAttribute('aria-pressed', alvoSeparar === 1);
-  botaoSeparar.textContent = alvoSeparar ? 'Juntar as peças' : 'Separar as peças';
+  botaoSeparar.innerHTML = (alvoSeparar ? 'Juntar' : 'Separar') + '<span class="longo"> as peças</span>';
 });
+
+// ---------- enquadramento: a garra inteira cabe na tela, em qualquer tamanho ----------
+// Os cantos de cada peça são levados para a tela; a câmera fica na menor distância em que todos caem no espaço livre
+// entre as barras de botões (e ao lado ou acima do quadro do cadastro, quando ele está aberto).
+// A garra montada fica no meio desse espaço; a separada só precisa caber. No cadastro, só a montada e a etiqueta contam.
+let esfera = null, mexeu = false, naVistaDoCadastro = false, pontosMontada = [], pontosSeparada = [], pontosEtiqueta = [];
+function aplicarSeparacao(s) {
+  for (const [nome, p] of Object.entries(pecas)) {
+    const d = SEPARAR[nome];
+    p.no.position.set(p.base.x + d[0] * s, p.base.y + d[1] * s, p.base.z + d[2] * s);
+  }
+}
+// Os 8 cantos da caixa de cada peça, já na posição da cena (as ondas de rádio ficam de fora)
+function guardarCantos(raiz, lista, pular) {
+  raiz.updateMatrixWorld(true);
+  raiz.traverse((o) => {
+    if (!o.isMesh || ondas.includes(o) || (pular && pular(o))) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) lista.push(new THREE.Vector3(x, y, z).applyMatrix4(o.matrixWorld));
+  });
+}
+function medirEsfera(modelo) {
+  pontosMontada = []; pontosSeparada = []; pontosEtiqueta = [];
+  const daEtiqueta = (o) => { for (let p = o; p; p = p.parent) if (p === etiqueta) return true; return false; };
+  aplicarSeparacao(0); guardarCantos(modelo, pontosMontada, daEtiqueta);
+  aplicarSeparacao(1); guardarCantos(modelo, pontosSeparada, daEtiqueta);
+  // A etiqueta só conta no cadastro (com as peças juntas), do alto até perto do leitor
+  aplicarSeparacao(0);
+  const zSalvo = etiqueta.position.z;
+  for (const z of [Z_PARADA, Z_PERTO]) { etiqueta.position.z = z; guardarCantos(etiqueta, pontosEtiqueta); }
+  etiqueta.position.z = zSalvo;
+  aplicarSeparacao(separar); modelo.updateMatrixWorld(true);
+  esfera = new THREE.Sphere().setFromPoints(pontosMontada.concat(pontosSeparada));
+  tamanho = esfera.radius * 2;
+  // O ponto em volta do qual a câmera gira é o meio da garra montada: é ela que fica no centro
+  controles.target.copy(new THREE.Box3().setFromPoints(pontosMontada).getCenter(new THREE.Vector3()));
+}
+// O espaço que as barras e o quadro do cadastro tiram da tela, em px
+function areaLivre() {
+  const barra = document.querySelector('.barra').getBoundingClientRect().bottom + 8;
+  const baixo = innerHeight - document.querySelector('.controles').getBoundingClientRect().top + 8;
+  let direita = 0, baixoPainel = 0;
+  if (!painel.hidden) {
+    const p = painel.getBoundingClientRect();
+    if (innerWidth > 560) direita = innerWidth - p.left + 8; else baixoPainel = innerHeight - p.top + 8 - baixo;
+  }
+  return { cima: barra, baixo: baixo + Math.max(0, baixoPainel), esquerda: 10, direita: Math.max(10, direita) };
+}
+// Desloca a imagem para o meio do espaço livre e devolve a menor distância, na direção dada,
+// em que todos os cantos das peças caem nesse espaço (procura por metades: 24 tentativas)
+function distanciaQueCabe(direcao, pontos) {
+  const W = innerWidth, H = innerHeight, a = areaLivre();
+  // Janela deslocada para a direita: a garra aparece mais à esquerda; janela para cima: a garra aparece mais abaixo
+  camera.setViewOffset(W, H, (a.direita - a.esquerda) / 2, (a.baixo - a.cima) / 2, W, H);
+  camera.updateProjectionMatrix();
+  const dir = direcao.clone().normalize(), salvo = camera.position.clone(), p = new THREE.Vector3();
+  const cabe = (d) => {
+    camera.position.copy(controles.target).addScaledVector(dir, d);
+    camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+    for (const q of pontos) {
+      p.copy(q).project(camera);
+      const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
+      if (p.z > 1 || x < a.esquerda || x > W - a.direita || y < a.cima || y > H - a.baixo) return false;
+    }
+    return true;
+  };
+  let perto = esfera.radius * 0.3, longe = esfera.radius * 12;
+  for (let i = 0; i < 24; i++) { const meio = (perto + longe) / 2; if (cabe(meio)) longe = meio; else perto = meio; }
+  camera.position.copy(salvo); camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+  return longe;
+}
+// Põe a garra montada no meio do espaço livre: a perspectiva tira ela um pouco do centro,
+// então a câmera e o ponto de giro andam de lado (e para cima ou para baixo) pela diferença medida na tela
+function centralizar() {
+  const a = areaLivre(), W = innerWidth, H = innerHeight, p = new THREE.Vector3();
+  camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const q of pontosMontada) { p.copy(q).project(camera); const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const dx = (x0 + x1) / 2 - (a.esquerda + (W - a.direita)) / 2, dy = (y0 + y1) / 2 - (a.cima + (H - a.baixo)) / 2;
+  const porPx = 2 * camera.position.distanceTo(controles.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H;
+  const mov = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(dx * porPx)
+    .add(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-dy * porPx));
+  controles.target.add(mov); camera.position.add(mov);
+}
+function enquadrar(acertarDistancia) {
+  if (!esfera) return;
+  const v = camera.position.clone().sub(controles.target);
+  if (v.lengthSq() < 1e-12) v.set(-0.95, 0.8, 1.2);
+  // A garra montada e a separada têm de caber, para o "Separar as peças" não jogar nada para fora da tela
+  const todos = pontosMontada.concat(pontosSeparada);
+  let distancia = distanciaQueCabe(v, todos);
+  if (acertarDistancia || !mexeu) {
+    // Duas voltas: põe na distância, centraliza a montada e confere de novo que tudo ainda cabe
+    for (let volta = 0; volta < 2; volta++) {
+      v.setLength(distancia);
+      camera.position.copy(controles.target).add(v);
+      centralizar();
+      distancia = distanciaQueCabe(v, todos);
+    }
+    v.setLength(distancia);
+    camera.position.copy(controles.target).add(v);
+    alvoCamera = null;
+  }
+  controles.minDistance = esfera.radius * 0.6;
+  controles.maxDistance = distancia * 2.6;
+  controles.update();
+  return distancia;
+}
+// Refaz o enquadramento certo para a hora: a vista do cadastro (se ela estiver valendo) ou o geral
+function reenquadrar() {
+  if (!esfera) return;
+  if (!painel.hidden && naVistaDoCadastro) vistaDoCadastro(); else enquadrar(false);
+}
 
 // ---------- girar e aproximar pelos botões e pelo teclado ----------
 // Cada toque gira 20° em volta da garra ou chega 20% mais perto (ou longe), dentro dos limites do mouse.
 const EIXO_Y = new THREE.Vector3(0, 1, 0);
 let alvoCamera = null;
-controles.addEventListener('start', () => { alvoCamera = null; });
+// Quem mexe na câmera (arrastando, com a roda ou com Aproximar e Afastar) escolhe a distância: ela não volta sozinha
+controles.addEventListener('start', () => { alvoCamera = null; mexeu = true; naVistaDoCadastro = false; });
 function moverCamera(girar, zoom) {
+  if (zoom) mexeu = true;
   const v = (alvoCamera || camera.position).clone().sub(controles.target);
   if (girar) v.applyAxisAngle(EIXO_Y, girar * (Math.PI / 9));
   if (zoom) v.setLength(THREE.MathUtils.clamp(v.length() * zoom, controles.minDistance, controles.maxDistance));
@@ -437,11 +555,16 @@ function zerar() {
 zerar();
 let fichaRodada = 0;
 const esperar = (ms) => new Promise((r) => setTimeout(r, semMovimento ? ms * 0.4 : ms));
-// Leva a câmera para uma vista de cima e de frente, de onde se vê o leitor e a etiqueta
+// Leva a câmera para uma vista de cima e sempre pela frente (o lado do USB-C), um pouco à esquerda:
+// daí o número da etiqueta fica deitado e de pé para ler, venha a câmera de onde vier
+// Só a garra montada e a etiqueta entram nessa conta: a câmera chega mais perto e o número fica legível no celular
 function vistaDoCadastro() {
-  const v = camera.position.clone().sub(controles.target), h = new THREE.Vector3(v.x, 0, v.z).normalize();
-  const d = tamanho * 1.6, e = THREE.MathUtils.degToRad(52);
-  irPara(controles.target.clone().add(h.multiplyScalar(d * Math.cos(e))).add(new THREE.Vector3(0, d * Math.sin(e), 0)));
+  if (!esfera) return;
+  naVistaDoCadastro = true;
+  const e = THREE.MathUtils.degToRad(52);
+  const dir = new THREE.Vector3(-0.3, 0, 1).normalize().multiplyScalar(Math.cos(e)).add(new THREE.Vector3(0, Math.sin(e), 0));
+  const d = distanciaQueCabe(dir, pontosMontada.concat(pontosEtiqueta));
+  irPara(controles.target.clone().addScaledVector(dir, d));
 }
 async function rodar(comErro) {
   if (!etiqueta) return;
@@ -479,15 +602,29 @@ async function rodar(comErro) {
     estado.className = 'estado ok';
     estado.textContent = `✓ Cadastrada. A etiqueta ${NUMERO} ficou ligada à peça ${CODIGO}.`;
   }
-  botaoOk.textContent = 'Cadastrar de novo';
+  rotuloOk(true);
 }
+// No celular os botões mostram só o começo ("Cadastrar", "Simular erro"), para caberem numa fileira
+function rotuloOk(deNovo) { botaoOk.innerHTML = 'Cadastrar<span class="longo">' + (deNovo ? ' de novo' : ' a etiqueta') + '</span>'; }
 function abrirPainel(abrir) {
   painel.hidden = !abrir;
   botaoCadastro.setAttribute('aria-expanded', abrir);
   document.body.classList.toggle('sim-aberto', abrir);
-  if (abrir) { if (etiqueta) { etiqueta.visible = true; pecas.eletronica.no.visible = true; document.querySelector('[data-peca="eletronica"]').setAttribute('aria-pressed', 'true'); } botaoOk.focus(); }
-  else { fichaRodada++; zerar(); voz.textContent = ''; botaoOk.textContent = 'Cadastrar a etiqueta'; if (etiqueta) etiqueta.visible = false; }
+  if (abrir) {
+    if (etiqueta) { etiqueta.visible = true; pecas.eletronica.no.visible = true; document.querySelector('[data-peca="eletronica"]').setAttribute('aria-pressed', 'true'); }
+    // Ao abrir, as peças se juntam e a câmera já vai para a vista do cadastro, de frente para a etiqueta
+    if (alvoSeparar) botaoSeparar.click();
+    vistaDoCadastro();
+    botaoOk.focus();
+  } else {
+    fichaRodada++; zerar(); voz.textContent = ''; rotuloOk(false); if (etiqueta) etiqueta.visible = false;
+    naVistaDoCadastro = false;
+    // O quadro saiu: a garra volta a usar a tela toda
+    enquadrar(false);
+  }
 }
+// O quadro do cadastro muda de altura durante a simulação (um passo por vez): a câmera acompanha, para ele não tampar a garra
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (!painel.hidden) reenquadrar(); }).observe(painel);
 botaoCadastro.addEventListener('click', () => { const abrir = painel.hidden; abrirPainel(abrir); if (!abrir) botaoCadastro.focus(); });
 document.getElementById('sim-fechar').addEventListener('click', () => { abrirPainel(false); botaoCadastro.focus(); });
 botaoOk.addEventListener('click', () => rodar(false));
@@ -499,6 +636,8 @@ function ajustar() {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = innerWidth < innerHeight ? 55 : 40;
   camera.updateProjectionMatrix();
+  // A tela mudou de tamanho: a garra volta a caber nela (sem mudar a distância que a pessoa escolheu)
+  reenquadrar();
 }
 addEventListener('resize', ajustar);
 ajustar();
@@ -511,10 +650,7 @@ renderer.setAnimationLoop((agora) => {
   if (document.hidden) return;
   // As peças vão e voltam aos poucos entre a posição montada e a separada
   separar += (alvoSeparar - separar) * Math.min(1, dt * 6);
-  for (const [nome, p] of Object.entries(pecas)) {
-    const d = SEPARAR[nome];
-    p.no.position.set(p.base.x + d[0] * separar, p.base.y + d[1] * separar, p.base.z + d[2] * separar);
-  }
+  aplicarSeparacao(separar);
   if (etiqueta) {
     // A etiqueta sobe e desce até a altura de cada passo; com "menos movimento" vai direto
     etiqueta.position.z = semMovimento ? zEtiqueta : etiqueta.position.z + (zEtiqueta - etiqueta.position.z) * Math.min(1, dt * 4);
