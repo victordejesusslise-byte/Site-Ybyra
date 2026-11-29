@@ -1061,18 +1061,15 @@ footer .pagina{display:grid;gap:6px}
     <div class="cena3d" id="cena3d"><p>Carregando a cena…</p></div>
     <!-- O texto de cada cena vai embaixo do quadro: assim o quadro sobe na página e cabe em telas mais baixas -->
     <p class="obs" id="obs-cena" style="margin:10px 0 0">Toque num dormente, ou abra a lista, para ver a ficha. A etiqueta que não responde fica cinza, com "?". Dados de exemplo.</p>
-    <!-- A foto do módulo de verdade, para comparar com a garra em 3D: só aparece com "A garra" escolhida -->
-    <div id="foto-garra" hidden>
-      <div class="esquema-lado">
-        <figure class="figura foto"><a href="assets/fotos/modulo-p0-no-celular.jpg"><img src="assets/fotos/modulo-p0-no-celular.jpg" alt="O protótipo P0 preso ao celular: caixa preta com a placa furada, o leitor vermelho e a ESP32-C3." width="1080" height="1240" loading="lazy"></a><figcaption>O módulo de verdade, para comparar com o 3D. Toque para ampliar.</figcaption></figure>
-        <div class="pecas-esquema">
-          <p class="rotulo">O que o 3D mostra</p>
-          <dl>
-            <div><dt>As três peças da garra</dt><dd>A cama segura a placa, e a tampa fecha o fundo. A gaveta é a peça lateral que aparece na foto.</dd></div>
-            <div><dt>A eletrônica por dentro</dt><dd>O leitor NFC vermelho e a ESP32-C3, sobre a placa, na mesma posição da foto.</dd></div>
-            <div><dt>O cadastro de uma etiqueta</dt><dd>Aperte "Cadastro de etiqueta" na cena para ver o módulo ler, gravar e conferir uma etiqueta. É uma simulação, com um número de exemplo.</dd></div>
-          </dl>
-        </div>
+    <!-- O que o 3D mostra (sem foto, em linha como o quadro da pistola NIR): só aparece com "A garra" escolhida -->
+    <div id="texto-garra" hidden>
+      <div class="pecas-esquema em-linha">
+        <p class="rotulo">O que o 3D mostra</p>
+        <dl>
+          <div><dt>As três peças da garra</dt><dd>A cama segura a placa, e a tampa fecha o fundo. A gaveta é a peça lateral.</dd></div>
+          <div><dt>A eletrônica por dentro</dt><dd>O leitor NFC vermelho e a ESP32-C3, sobre a placa, na posição do módulo de verdade.</dd></div>
+          <div><dt>O cadastro de uma etiqueta</dt><dd>Aperte "Cadastro de etiqueta" na cena para ver o módulo ler, gravar e conferir uma etiqueta. É uma simulação, com um número de exemplo.</dd></div>
+        </dl>
       </div>
     </div>
   </div>
@@ -1258,7 +1255,7 @@ footer .pagina{display:grid;gap:6px}
     botoesCena.forEach((o) => o.setAttribute('aria-pressed', o === b));
     const cena = CENAS[cenaAtual];
     document.getElementById('obs-cena').textContent = cena.texto;
-    document.getElementById('foto-garra').hidden = cenaAtual !== 'garra';
+    document.getElementById('texto-garra').hidden = cenaAtual !== 'garra';
     requestAnimationFrame(alturaCena); // o texto de cima mudou de tamanho
     // Troca a página do quadro sem criar um passo no histórico: assim o Voltar do navegador
     // não volta o quadro para a outra cena enquanto o botão e o texto continuam nesta
