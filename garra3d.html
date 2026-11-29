@@ -64,8 +64,9 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 @media (max-width:420px){
   .pecas i{display:none}.pecas,.botoes{gap:4px}
   .barra button{font-size:.88rem}
-  /* "Separar" e "Cadastro" sozinhos, sem o resto do nome, para os dois botões caberem lado a lado */
-  .barra .longo{display:none}
+  /* "Separar" e "Cadastro" sozinhos na tela, para os dois botões caberem lado a lado; o resto do nome sai só da tela:
+     o leitor de tela continua lendo o nome inteiro ("Separar as peças", "Cadastro de etiqueta") */
+  .barra .longo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-width:560px){
   .controles{left:10px}.controles button{flex:1;padding:0 6px;justify-content:center}
@@ -78,12 +79,16 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   /* Com o cadastro aberto, a barra de cima fica só com o botão do cadastro, e os botões do quadro cabem numa fileira:
      assim sobra lugar para a garra entre a barra e o quadro */
   body.sim-aberto .pecas,body.sim-aberto #b-separar{display:none}
-  .sim .longo{display:none}
+  /* Na tela ficam "Cadastrar" e "Simular erro"; o leitor de tela continua ouvindo o nome inteiro */
+  .sim .longo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .sim .acoes{flex-wrap:nowrap}
-  .sim .acoes button{padding:0 10px;flex:1;justify-content:center}
+  /* Cada botão do tamanho do nome (e não três partes iguais), para "Simular erro" não quebrar em duas linhas */
+  .sim .acoes button{padding:0 10px;flex:1 1 auto;justify-content:center;white-space:nowrap}
   .sim{padding:10px 12px}
   .sim h2{font-size:.95rem}
 }
+/* Celular bem estreito: as letras dos botões do quadro um pouco menores, para os três caberem numa fileira */
+@media (max-width:380px){.sim .acoes button{font-size:.88rem;padding:0 8px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -100,8 +105,9 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
     <button type="button" data-peca="eletronica" aria-pressed="true"><i style="background:linear-gradient(135deg,#1B6A4B 50%,#B5202B 50%)"></i>Eletrônica</button>
   </div>
   <div class="botoes">
-    <button type="button" id="b-separar" aria-pressed="false">Separar<span class="longo"> as peças</span></button>
-    <button type="button" id="b-cadastro" aria-expanded="false" aria-controls="sim">Cadastro<span class="longo"> de etiqueta</span></button>
+    <!-- O nome vai num span só: assim o espaço entre "Separar" e "as peças" é um espaço normal, e não o vão de 8 px do botão -->
+    <button type="button" id="b-separar" aria-pressed="false"><span>Separar<span class="longo"> as peças</span></span></button>
+    <button type="button" id="b-cadastro" aria-expanded="false" aria-controls="sim"><span>Cadastro<span class="longo"> de etiqueta</span></span></button>
   </div>
 </div>
 
@@ -111,8 +117,8 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
   <ol id="sim-passos"></ol>
   <p class="estado" id="sim-estado" role="status" aria-live="polite"></p>
   <div class="acoes">
-    <button type="button" id="sim-ok">Cadastrar<span class="longo"> a etiqueta</span></button>
-    <button type="button" id="sim-erro">Simular erro<span class="longo"> na gravação</span></button>
+    <button type="button" id="sim-ok"><span>Cadastrar<span class="longo"> a etiqueta</span></span></button>
+    <button type="button" id="sim-erro"><span>Simular erro<span class="longo"> na gravação</span></span></button>
     <button type="button" id="sim-fechar">Fechar</button>
   </div>
   <p class="so-leitor" id="sim-voz" role="status" aria-live="polite"></p>
@@ -231,18 +237,22 @@ function texturaEsp() {
   g.fillStyle = '#E5E0D5'; g.fillRect(5.5 * k, 1.6 * k, 7 * k, 3 * k);
   return textura(c);
 }
-// A etiqueta: o miolo de papel mostra o que há nela agora (sem número, UID lido, número gravado, se confere)
+// A etiqueta: o miolo de papel mostra o que há nela agora (sem número, UID lido, número gravado, se confere).
+// O desenho é feito em 400 × 260 e guardado com o dobro de pontos, para o número sair nítido quando a câmera chega perto.
+// Medidas das letras: o número com 46 px (os 12 caracteres cabem na largura sem apertar), a linha de baixo com 36 px.
 function desenharEtiqueta(estado) {
-  const c = tela(400, 260), g = c.getContext('2d');
+  const c = tela(800, 520), g = c.getContext('2d');
+  g.scale(2, 2);
   g.fillStyle = '#D5C4A1'; g.fillRect(0, 0, 400, 260);
-  g.strokeStyle = 'rgba(86,54,36,.45)'; g.lineWidth = 4; for (let i = 0; i < 4; i++) { const m = 12 + i * 8; g.strokeRect(m, m, 400 - 2 * m, 260 - 2 * m); }
-  g.fillStyle = '#F1E9E0'; g.fillRect(50, 62, 300, 136);
+  // A borda de madeira ficou fina, para o miolo (e o número) ocupar quase a etiqueta toda
+  g.strokeStyle = 'rgba(86,54,36,.45)'; g.lineWidth = 4; for (let i = 0; i < 2; i++) { const m = 8 + i * 8; g.strokeRect(m, m, 400 - 2 * m, 260 - 2 * m); }
+  g.fillStyle = '#F1E9E0'; g.fillRect(28, 28, 344, 204);
   const T = { vazia: ['sem número', 'etiqueta nova'], lida: ['04 A3 1F 2B', 'UID lido (exemplo)'], gravada: [NUMERO, 'gravada'], confere: [NUMERO, '✓ confere'], erro: [NUMERO, '✕ não confere'] }[estado];
   g.fillStyle = '#1E2A20'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = (estado === 'vazia' ? '700 40px Lato' : '500 40px "IBM Plex Mono"') + ', ui-monospace, Consolas, monospace';
-  g.fillText(T[0], 200, 105, 280);
-  g.font = '700 32px Lato, system-ui, sans-serif'; g.fillStyle = estado === 'erro' ? '#A8323F' : '#46524A';
-  g.fillText(T[1], 200, 160, 280);
+  g.font = (estado === 'vazia' ? '700 46px Lato' : '500 46px "IBM Plex Mono"') + ', ui-monospace, Consolas, monospace';
+  g.fillText(T[0], 200, 100, 334);
+  g.font = '700 36px Lato, system-ui, sans-serif'; g.fillStyle = estado === 'erro' ? '#A8323F' : '#46524A';
+  g.fillText(T[1], 200, 172, 334);
   return textura(c);
 }
 let estadoEtiqueta = 'vazia';
@@ -337,14 +347,21 @@ botaoSeparar.addEventListener('click', () => {
   alvoSeparar = alvoSeparar ? 0 : 1;
   if (semMovimento) separar = alvoSeparar;
   botaoSeparar.setAttribute('aria-pressed', alvoSeparar === 1);
-  botaoSeparar.innerHTML = (alvoSeparar ? 'Juntar' : 'Separar') + '<span class="longo"> as peças</span>';
+  botaoSeparar.innerHTML = '<span>' + (alvoSeparar ? 'Juntar' : 'Separar') + '<span class="longo"> as peças</span></span>';
 });
 
 // ---------- enquadramento: a garra inteira cabe na tela, em qualquer tamanho ----------
 // Os cantos de cada peça são levados para a tela; a câmera fica na menor distância em que todos caem no espaço livre
 // entre as barras de botões (e ao lado ou acima do quadro do cadastro, quando ele está aberto).
-// A garra montada fica no meio desse espaço; a separada só precisa caber. No cadastro, só a montada e a etiqueta contam.
-let esfera = null, mexeu = false, naVistaDoCadastro = false, pontosMontada = [], pontosSeparada = [], pontosEtiqueta = [];
+// A garra montada fica no meio desse espaço (pela silhueta de verdade); a separada só precisa caber.
+// No cadastro, contam só a montada e a etiqueta (vista geral) ou só o leitor e a etiqueta (vista de perto).
+let esfera = null, mexeu = false, pontosMontada = [], pontosSeparada = [], pontosEtiqueta = [], pontosPerto = [], silhueta = [];
+// O ponto em volta do qual a câmera gira: o meio da garra montada, ou o do leitor com a etiqueta na vista de perto
+let centroMontada = new THREE.Vector3(), centroPerto = new THREE.Vector3();
+// A vista do cadastro que está valendo ('geral', 'perto' ou nenhuma, se a pessoa mexeu na distância) e o ângulo escolhido ao girar
+let vistaCadastro = null, direcaoCadastro = null;
+// Para onde a câmera e o ponto de giro estão deslizando (vazio = parados)
+let alvoCamera = null, alvoMira = null;
 function aplicarSeparacao(s) {
   for (const [nome, p] of Object.entries(pecas)) {
     const d = SEPARAR[nome];
@@ -361,21 +378,36 @@ function guardarCantos(raiz, lista, pular) {
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) lista.push(new THREE.Vector3(x, y, z).applyMatrix4(o.matrixWorld));
   });
 }
+// Os pontos de verdade de cada peça (os vértices), já na posição da cena: a borda que se vê na tela sai deles.
+// Servem para pôr a garra no meio; os cantos das caixas passam da peça (embaixo, sobretudo) e puxavam a garra para cima.
+function guardarVertices(raiz, lista, pular) {
+  raiz.updateMatrixWorld(true);
+  raiz.traverse((o) => {
+    if (!o.isMesh || ondas.includes(o) || (pular && pular(o))) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) lista.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+  });
+}
 function medirEsfera(modelo) {
-  pontosMontada = []; pontosSeparada = []; pontosEtiqueta = [];
+  pontosMontada = []; pontosSeparada = []; pontosEtiqueta = []; pontosPerto = []; silhueta = [];
   const daEtiqueta = (o) => { for (let p = o; p; p = p.parent) if (p === etiqueta) return true; return false; };
-  aplicarSeparacao(0); guardarCantos(modelo, pontosMontada, daEtiqueta);
+  aplicarSeparacao(0); guardarCantos(modelo, pontosMontada, daEtiqueta); guardarVertices(modelo, silhueta, daEtiqueta);
   aplicarSeparacao(1); guardarCantos(modelo, pontosSeparada, daEtiqueta);
-  // A etiqueta só conta no cadastro (com as peças juntas), do alto até perto do leitor
-  aplicarSeparacao(0);
+  // A etiqueta só conta no cadastro (com as peças juntas): na vista geral, do alto até perto do leitor;
+  // na de perto, de perto do leitor até levantada no fim. O modelo inteiro é atualizado antes, para a eletrônica voltar ao lugar.
+  aplicarSeparacao(0); modelo.updateMatrixWorld(true);
+  guardarCantos(grupos.leitor, pontosPerto);
   const zSalvo = etiqueta.position.z;
   for (const z of [Z_PARADA, Z_PERTO]) { etiqueta.position.z = z; guardarCantos(etiqueta, pontosEtiqueta); }
+  for (const z of [Z_PERTO, Z_PRONTA]) { etiqueta.position.z = z; guardarCantos(etiqueta, pontosPerto); }
   etiqueta.position.z = zSalvo;
   aplicarSeparacao(separar); modelo.updateMatrixWorld(true);
   esfera = new THREE.Sphere().setFromPoints(pontosMontada.concat(pontosSeparada));
   tamanho = esfera.radius * 2;
-  // O ponto em volta do qual a câmera gira é o meio da garra montada: é ela que fica no centro
-  controles.target.copy(new THREE.Box3().setFromPoints(pontosMontada).getCenter(new THREE.Vector3()));
+  // A câmera gira em volta do meio da garra montada: é ela que fica no centro
+  centroMontada = new THREE.Box3().setFromPoints(pontosMontada).getCenter(new THREE.Vector3());
+  centroPerto = new THREE.Box3().setFromPoints(pontosPerto).getCenter(new THREE.Vector3());
+  controles.target.copy(centroMontada);
 }
 // O espaço que as barras e o quadro do cadastro tiram da tela, em px
 function areaLivre() {
@@ -388,17 +420,17 @@ function areaLivre() {
   }
   return { cima: barra, baixo: baixo + Math.max(0, baixoPainel), esquerda: 10, direita: Math.max(10, direita) };
 }
-// Desloca a imagem para o meio do espaço livre e devolve a menor distância, na direção dada,
+// Desloca a imagem para o meio do espaço livre e devolve a menor distância, na direção dada a partir da mira,
 // em que todos os cantos das peças caem nesse espaço (procura por metades: 24 tentativas)
-function distanciaQueCabe(direcao, pontos) {
+function distanciaQueCabe(direcao, pontos, mira = controles.target) {
   const W = innerWidth, H = innerHeight, a = areaLivre();
   // Janela deslocada para a direita: a garra aparece mais à esquerda; janela para cima: a garra aparece mais abaixo
   camera.setViewOffset(W, H, (a.direita - a.esquerda) / 2, (a.baixo - a.cima) / 2, W, H);
   camera.updateProjectionMatrix();
   const dir = direcao.clone().normalize(), salvo = camera.position.clone(), p = new THREE.Vector3();
   const cabe = (d) => {
-    camera.position.copy(controles.target).addScaledVector(dir, d);
-    camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+    camera.position.copy(mira).addScaledVector(dir, d);
+    camera.lookAt(mira); camera.updateMatrixWorld(true);
     for (const q of pontos) {
       p.copy(q).project(camera);
       const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
@@ -411,39 +443,45 @@ function distanciaQueCabe(direcao, pontos) {
   camera.position.copy(salvo); camera.lookAt(controles.target); camera.updateMatrixWorld(true);
   return longe;
 }
-// Põe a garra montada no meio do espaço livre: a perspectiva tira ela um pouco do centro,
-// então a câmera e o ponto de giro andam de lado (e para cima ou para baixo) pela diferença medida na tela
-function centralizar() {
-  const a = areaLivre(), W = innerWidth, H = innerHeight, p = new THREE.Vector3();
-  camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+// Quanto a garra montada está fora do meio do espaço livre, vista de "pos" olhando para "mira". A perspectiva tira ela
+// um pouco do centro; a conta usa a silhueta de verdade (os vértices) e devolve o passo de lado (e para cima ou para baixo)
+// que a câmera e o ponto de giro dão juntos para pôr a garra no meio. A câmera de verdade volta ao lugar no fim.
+function desvioDoMeio(pos, mira) {
+  const a = areaLivre(), W = innerWidth, H = innerHeight, p = new THREE.Vector3(), salvo = camera.position.clone();
+  camera.position.copy(pos); camera.lookAt(mira); camera.updateMatrixWorld(true);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  for (const q of pontosMontada) { p.copy(q).project(camera); const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (const q of silhueta) { p.copy(q).project(camera); const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const dx = (x0 + x1) / 2 - (a.esquerda + (W - a.direita)) / 2, dy = (y0 + y1) / 2 - (a.cima + (H - a.baixo)) / 2;
-  const porPx = 2 * camera.position.distanceTo(controles.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H;
+  const porPx = 2 * pos.distanceTo(mira) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H;
   const mov = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(dx * porPx)
     .add(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-dy * porPx));
-  controles.target.add(mov); camera.position.add(mov);
+  camera.position.copy(salvo); camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+  return mov;
 }
-function enquadrar(acertarDistancia) {
+// O enquadramento geral. "animar": a câmera desliza até o lugar novo (ao fechar o cadastro); se ela já estava deslizando
+// (girando, por exemplo), também continua deslizando; senão (como ao mudar o tamanho da tela), vai direto.
+function enquadrar(acertarDistancia, animar) {
   if (!esfera) return;
-  const v = camera.position.clone().sub(controles.target);
+  // Parte de onde a câmera está indo, se ela estiver deslizando, para não desfazer um giro no meio do caminho
+  const indo = !!alvoCamera, mira = (alvoMira || controles.target).clone();
+  const v = (alvoCamera || camera.position).clone().sub(mira);
   if (v.lengthSq() < 1e-12) v.set(-0.95, 0.8, 1.2);
   // A garra montada e a separada têm de caber, para o "Separar as peças" não jogar nada para fora da tela
   const todos = pontosMontada.concat(pontosSeparada);
-  let distancia = distanciaQueCabe(v, todos);
+  let distancia = distanciaQueCabe(v, todos, mira);
   if (acertarDistancia || !mexeu) {
     // Duas voltas: põe na distância, centraliza a montada e confere de novo que tudo ainda cabe
     for (let volta = 0; volta < 2; volta++) {
       v.setLength(distancia);
-      camera.position.copy(controles.target).add(v);
-      centralizar();
-      distancia = distanciaQueCabe(v, todos);
+      mira.add(desvioDoMeio(mira.clone().add(v), mira));
+      distancia = distanciaQueCabe(v, todos, mira);
     }
     v.setLength(distancia);
-    camera.position.copy(controles.target).add(v);
-    alvoCamera = null;
+    irPara(mira.clone().add(v), mira, !(indo || animar));
   }
-  controles.minDistance = esfera.radius * 0.6;
+  // O limite de perto nunca empurra a câmera para longe de onde ela já está (a vista de perto do cadastro chega mais perto)
+  const agora = (alvoCamera || camera.position).distanceTo(alvoMira || controles.target);
+  controles.minDistance = Math.min(esfera.radius * 0.6, agora * 0.95);
   controles.maxDistance = distancia * 2.6;
   controles.update();
   return distancia;
@@ -451,25 +489,39 @@ function enquadrar(acertarDistancia) {
 // Refaz o enquadramento certo para a hora: a vista do cadastro (se ela estiver valendo) ou o geral
 function reenquadrar() {
   if (!esfera) return;
-  if (!painel.hidden && naVistaDoCadastro) vistaDoCadastro(); else enquadrar(false);
+  if (!painel.hidden && vistaCadastro) vistaDoCadastro(vistaCadastro); else enquadrar(false);
 }
 
 // ---------- girar e aproximar pelos botões e pelo teclado ----------
 // Cada toque gira 20° em volta da garra ou chega 20% mais perto (ou longe), dentro dos limites do mouse.
 const EIXO_Y = new THREE.Vector3(0, 1, 0);
-let alvoCamera = null;
-// Quem mexe na câmera (arrastando, com a roda ou com Aproximar e Afastar) escolhe a distância: ela não volta sozinha
-controles.addEventListener('start', () => { alvoCamera = null; mexeu = true; naVistaDoCadastro = false; });
+// Quem mexe na câmera (arrastando, com a roda ou com Aproximar e Afastar) escolhe a distância: ela não volta sozinha,
+// nem durante o cadastro
+controles.addEventListener('start', () => { alvoCamera = null; alvoMira = null; mexeu = true; vistaCadastro = null; });
 function moverCamera(girar, zoom) {
-  if (zoom) mexeu = true;
-  const v = (alvoCamera || camera.position).clone().sub(controles.target);
+  // Gira e aproxima a partir de onde a câmera está indo, em volta do ponto de giro de destino
+  const mira = (alvoMira || controles.target).clone();
+  const v = (alvoCamera || camera.position).clone().sub(mira);
   if (girar) v.applyAxisAngle(EIXO_Y, girar * (Math.PI / 9));
-  if (zoom) v.setLength(THREE.MathUtils.clamp(v.length() * zoom, controles.minDistance, controles.maxDistance));
-  irPara(controles.target.clone().add(v));
+  if (zoom) {
+    mexeu = true; vistaCadastro = null;
+    v.setLength(THREE.MathUtils.clamp(v.length() * zoom, controles.minDistance, controles.maxDistance));
+  }
+  // Girar no cadastro: o quadro que muda de altura continua ajustando a vista, mas do ângulo que a pessoa escolheu
+  // (antes, a câmera voltava para a frente e o giro era desfeito)
+  if (girar && vistaCadastro) direcaoCadastro = v.clone().normalize();
+  irPara(mira.add(v));
 }
-function irPara(posicao) {
-  // Com "menos movimento", a câmera vai direto; sem ele, desliza até lá
-  if (semMovimento) { camera.position.copy(posicao); alvoCamera = null; } else alvoCamera = posicao;
+// Leva a câmera (e o ponto de giro, quando ele vem junto) para o lugar novo.
+// Com "menos movimento", ou quando é para ir direto, vai na hora; senão, desliza até lá.
+function irPara(posicao, mira, direto) {
+  if (direto || semMovimento) {
+    camera.position.copy(posicao); alvoCamera = null;
+    if (mira) { controles.target.copy(mira); alvoMira = null; }
+  } else {
+    alvoCamera = posicao.clone();
+    if (mira) alvoMira = mira.clone();
+  }
 }
 document.querySelectorAll('[data-girar]').forEach((b) => b.addEventListener('click', () => moverCamera(Number(b.dataset.girar), 0)));
 document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => moverCamera(0, Number(b.dataset.zoom))));
@@ -544,7 +596,15 @@ function marcar(id, como, resultado) {
   li.querySelector('.so-leitor').textContent = PALAVRA[como];
   li.querySelector('.res').textContent = resultado || '';
   // Cada passo que começa é falado uma vez, numa região à parte (a lista inteira não é relida)
-  if (como === 'atual') voz.textContent = `Passo ${PASSOS.findIndex((p) => p.id === id) + 1} de ${PASSOS.length}: ${PASSOS.find((p) => p.id === id).txt}`;
+  if (como === 'atual') { voz.textContent = `Passo ${PASSOS.findIndex((p) => p.id === id) + 1} de ${PASSOS.length}: ${PASSOS.find((p) => p.id === id).txt}`; mostrarNoQuadro(li); }
+}
+// Em tela baixa o quadro do cadastro rola por dentro: ele rola sozinho até o passo de agora e, no fim, até o resultado.
+// (Mexe só na rolagem do quadro, nunca na da página do site em volta.)
+function mostrarNoQuadro(el) {
+  if (painel.hidden) return;
+  const q = painel.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.bottom > q.bottom) painel.scrollTop += r.bottom - q.bottom + 12;
+  else if (r.top < q.top) painel.scrollTop -= q.top - r.top + 12;
 }
 function zerar() {
   PASSOS.forEach((p) => marcar(p.id, 'espera'));
@@ -555,16 +615,23 @@ function zerar() {
 zerar();
 let fichaRodada = 0;
 const esperar = (ms) => new Promise((r) => setTimeout(r, semMovimento ? ms * 0.4 : ms));
-// Leva a câmera para uma vista de cima e sempre pela frente (o lado do USB-C), um pouco à esquerda:
-// daí o número da etiqueta fica deitado e de pé para ler, venha a câmera de onde vier
-// Só a garra montada e a etiqueta entram nessa conta: a câmera chega mais perto e o número fica legível no celular
-function vistaDoCadastro() {
-  if (!esfera) return;
-  naVistaDoCadastro = true;
+// A vista do cadastro: de cima (52°) e pela frente (o lado do USB-C), um pouco à esquerda: daí o número da etiqueta
+// fica deitado e de pé para ler, venha a câmera de onde vier. Se a pessoa girou durante o cadastro, vale o ângulo dela.
+// "geral": a garra montada e a etiqueta. "perto": só o leitor e a etiqueta, da leitura até o fim, para o número
+// ficar legível também no quadro pequeno do celular (com uma folga de 12% em volta).
+const DIRECAO_CADASTRO = (() => {
   const e = THREE.MathUtils.degToRad(52);
-  const dir = new THREE.Vector3(-0.3, 0, 1).normalize().multiplyScalar(Math.cos(e)).add(new THREE.Vector3(0, Math.sin(e), 0));
-  const d = distanciaQueCabe(dir, pontosMontada.concat(pontosEtiqueta));
-  irPara(controles.target.clone().addScaledVector(dir, d));
+  return new THREE.Vector3(-0.3, 0, 1).normalize().multiplyScalar(Math.cos(e)).add(new THREE.Vector3(0, Math.sin(e), 0));
+})();
+function vistaDoCadastro(modo) {
+  if (!esfera) return;
+  vistaCadastro = modo;
+  const perto = modo === 'perto', dir = (direcaoCadastro || DIRECAO_CADASTRO).clone();
+  const mira = perto ? centroPerto : centroMontada;
+  const d = distanciaQueCabe(dir, perto ? pontosPerto : pontosMontada.concat(pontosEtiqueta), mira) * (perto ? 1.12 : 1);
+  // O limite de perto do mouse e do dedo não pode empurrar a câmera de volta
+  controles.minDistance = Math.min(controles.minDistance, d * 0.95);
+  irPara(mira.clone().addScaledVector(dir, d), mira);
 }
 async function rodar(comErro) {
   if (!etiqueta) return;
@@ -576,12 +643,18 @@ async function rodar(comErro) {
   const bEl = document.querySelector('[data-peca="eletronica"]'); bEl.setAttribute('aria-pressed', 'true'); pecas.eletronica.no.visible = true;
   etiqueta.visible = true;
   if (alvoSeparar) botaoSeparar.click();
-  vistaDoCadastro();
+  // Cada cadastro começa da vista geral, de frente
+  direcaoCadastro = null;
+  vistaDoCadastro('geral');
   await esperar(500); if (cancelou()) return;
 
   marcar('numero', 'atual'); await esperar(1300); if (cancelou()) return; marcar('numero', 'feito');
   marcar('chega', 'atual'); zEtiqueta = Z_PERTO; await esperar(1700); if (cancelou()) return; marcar('chega', 'feito');
-  marcar('le', 'atual'); ondasAtivas = true; await esperar(1500); if (cancelou()) return;
+  marcar('le', 'atual'); ondasAtivas = true;
+  // Na leitura, a câmera chega perto do leitor e da etiqueta, para o UID e o número gravado ficarem legíveis
+  // (se a pessoa escolheu a distância, aproximando ou arrastando, a câmera fica onde ela deixou)
+  if (vistaCadastro) vistaDoCadastro('perto');
+  await esperar(1500); if (cancelou()) return;
   pintarEtiqueta('lida'); marcar('le', 'feito', 'Achou uma etiqueta.');
   marcar('grava', 'atual'); await esperar(1700); if (cancelou()) return;
   pintarEtiqueta('gravada'); marcar('grava', 'feito');
@@ -603,9 +676,11 @@ async function rodar(comErro) {
     estado.textContent = `✓ Cadastrada. A etiqueta ${NUMERO} ficou ligada à peça ${CODIGO}.`;
   }
   rotuloOk(true);
+  // O resultado fica à vista, mesmo no quadro baixo da aba 3D no computador
+  mostrarNoQuadro(estado);
 }
 // No celular os botões mostram só o começo ("Cadastrar", "Simular erro"), para caberem numa fileira
-function rotuloOk(deNovo) { botaoOk.innerHTML = 'Cadastrar<span class="longo">' + (deNovo ? ' de novo' : ' a etiqueta') + '</span>'; }
+function rotuloOk(deNovo) { botaoOk.innerHTML = '<span>Cadastrar<span class="longo">' + (deNovo ? ' de novo' : ' a etiqueta') + '</span></span>'; }
 function abrirPainel(abrir) {
   painel.hidden = !abrir;
   botaoCadastro.setAttribute('aria-expanded', abrir);
@@ -614,13 +689,14 @@ function abrirPainel(abrir) {
     if (etiqueta) { etiqueta.visible = true; pecas.eletronica.no.visible = true; document.querySelector('[data-peca="eletronica"]').setAttribute('aria-pressed', 'true'); }
     // Ao abrir, as peças se juntam e a câmera já vai para a vista do cadastro, de frente para a etiqueta
     if (alvoSeparar) botaoSeparar.click();
-    vistaDoCadastro();
+    direcaoCadastro = null;
+    vistaDoCadastro('geral');
     botaoOk.focus();
   } else {
     fichaRodada++; zerar(); voz.textContent = ''; rotuloOk(false); if (etiqueta) etiqueta.visible = false;
-    naVistaDoCadastro = false;
-    // O quadro saiu: a garra volta a usar a tela toda
-    enquadrar(false);
+    vistaCadastro = null; direcaoCadastro = null;
+    // O quadro saiu: a câmera volta a girar em volta do meio da garra montada, e a garra volta a usar a tela toda
+    if (esfera) { irPara((alvoCamera || camera.position).clone(), centroMontada); enquadrar(false, true); }
   }
 }
 // O quadro do cadastro muda de altura durante a simulação (um passo por vez): a câmera acompanha, para ele não tampar a garra
@@ -644,9 +720,10 @@ ajustar();
 
 // ---------- o quadro a quadro ----------
 let antes = performance.now();
-renderer.setAnimationLoop((agora) => {
-  const dt = Math.min(0.05, (agora - antes) / 1000);
-  antes = agora;
+function quadro(agora) {
+  // O tempo desde o quadro anterior, entre 0 e 50 ms: um quadro atrasado não faz a cena pular, e um relógio que volta não a faz andar para trás
+  const dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000));
+  antes = Math.max(antes, agora);
   if (document.hidden) return;
   // As peças vão e voltam aos poucos entre a posição montada e a separada
   separar += (alvoSeparar - separar) * Math.min(1, dt * 6);
@@ -665,13 +742,20 @@ renderer.setAnimationLoop((agora) => {
       o.material.opacity = (1 - fase) * 0.7;
     });
   }
+  // A câmera e o ponto de giro deslizam juntos até o lugar pedido (girar, aproximar, as vistas do cadastro)
+  const passo = 1 - Math.pow(0.002, dt);
   if (alvoCamera) {
-    camera.position.lerp(alvoCamera, 1 - Math.pow(0.002, dt));
+    camera.position.lerp(alvoCamera, passo);
     if (camera.position.distanceTo(alvoCamera) < tamanho * 0.002) alvoCamera = null;
+  }
+  if (alvoMira) {
+    controles.target.lerp(alvoMira, passo);
+    if (controles.target.distanceTo(alvoMira) < tamanho * 0.002) { controles.target.copy(alvoMira); alvoMira = null; }
   }
   controles.update();
   renderer.render(cena, camera);
-});
+}
+renderer.setAnimationLoop(quadro);
 </script>
 </body>
 </html>
