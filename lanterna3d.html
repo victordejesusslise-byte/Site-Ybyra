@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YBYRA · a lanterna NIR em 3D</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo-ybyra-claro.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* A lanterna NIR em 3D: o modelo lanterna_montagem.step convertido para GLB (assets/3d/lanterna.glb), com a carcaça, a tela,
+   a câmera com a lente macro, o arco dos LEDs, os botões e a chave, mais uma leitura da madeira simulada na tela.
+   O visual é o mesmo da garra (garra3d.html): claro por padrão; escuro quando o site está no escuro. */
+:root{--fundo:#F1E9E0;--tinta:#1E2A20;--tinta2:#46524A;--sup:#FBF7F2;--linha:#E2D8C8;--areia:#D5C4A1;--foco:#1E2A20;--ok:#2B7550;--erro:#A8323F;--raio:10px}
+body.noite{--fundo:#121A14;--tinta:#F1E9DF;--tinta2:#D5C4A1;--sup:#1E2A20;--linha:#46584B;--foco:#D5C4A1;--ok:#A9D3AE;--erro:#D9848C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fundo);color:var(--tinta);font-family:'Lato',system-ui,sans-serif;font-size:15px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--foco);outline-offset:-3px}
+.barra{position:fixed;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+.barra > *{pointer-events:auto}
+.pecas,.botoes,.controles{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:var(--raio);border:1px solid var(--linha);background:var(--sup);color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover:not(:disabled){border-color:var(--areia)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+/* A amostra de cor de cada grupo de peças; o grupo escondido fica com a amostra vazada e o nome riscado */
+.pecas i{width:14px;height:14px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1px rgba(127,127,127,.5)}
+.pecas button[aria-pressed="false"]{opacity:.7;text-decoration:line-through}
+.pecas button[aria-pressed="false"] i{background:transparent!important;box-shadow:inset 0 0 0 2px currentColor}
+.controles{position:fixed;right:10px;bottom:10px}
+.controles button{white-space:nowrap}
+/* A peça tocada: o nome e os detalhes, num quadro embaixo à esquerda */
+.ficha{position:fixed;left:10px;bottom:64px;background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);padding:10px 14px;max-width:min(360px,calc(100% - 20px))}
+.ficha[hidden]{display:none}
+.ficha b{display:block;font-size:1.05rem}
+.dica{position:fixed;left:12px;bottom:20px;font-size:.8rem;color:var(--tinta2);background:var(--sup);border:1px solid var(--linha);border-radius:999px;padding:4px 12px;pointer-events:none}
+.aviso{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.aviso[hidden]{display:none}
+/* A leitura simulada: os passos de um lado, a cena do outro (o mesmo quadro do cadastro da garra) */
+.sim{position:fixed;right:10px;top:64px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 120px);overflow:auto;background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;box-shadow:0 8px 24px -14px rgba(0,0,0,.5)}
+.sim[hidden]{display:none}
+.sim h2{font-size:1.02rem;margin:0 0 4px}
+.sim p{margin:0 0 8px;color:var(--tinta2);font-size:.88rem;line-height:1.35}
+.sim ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.sim li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:.88rem;line-height:1.3}
+.sim li .marca{font-weight:700;text-align:center}
+.sim li.atual .txt{font-weight:700}
+.sim li .res{display:block;color:var(--tinta2)}
+.sim .acoes{display:flex;flex-wrap:wrap;gap:6px}
+.sim .estado{margin:0 0 10px;padding:8px 10px;border-left:4px solid var(--linha);font-weight:700;font-size:.9rem;line-height:1.35}
+.sim .estado.ok{border-left-color:var(--ok)}
+.sim .estado:empty{display:none}
+/* Escondido da tela, mas lido pelo leitor de tela */
+.so-leitor{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:900px){.sim{top:118px;max-height:calc(100% - 190px)}.dica{display:none}}
+/* Telas bem estreitas (como o quadro da aba 3D no celular): os botões das peças sem a amostra de cor e com o nome curto,
+   para caberem numa fileira e sobrar mais lugar para a lanterna. O grupo escondido continua com o nome riscado. */
+@media (max-width:420px){
+  .pecas i{display:none}.pecas,.botoes{gap:4px}
+  .barra button{font-size:.88rem}
+  /* Na tela fica o nome curto ("Câmera", "LEDs", "Separar", "Leitura"); o leitor de tela continua lendo o nome inteiro */
+  .barra .longo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (max-width:560px){
+  .controles{left:10px}.controles button{flex:1;padding:0 6px;justify-content:center}
+  .pecas button{padding:0 10px}
+  /* No celular o quadro sobe de baixo e mostra só o passo de agora, para a cena continuar à vista */
+  .sim{top:auto;right:10px;left:10px;bottom:64px;width:auto;max-height:46%}
+  .sim li:not(.atual):not(.ultimo){display:none}
+  .sim > p.intro{display:none}
+  /* O resultado do último passo repete o aviso de baixo: no celular fica só o aviso, e sobra mais lugar para a tela da lanterna */
+  .sim li .res{display:none}
+  body.sim-aberto .ficha{display:none}
+  /* Com a leitura aberta, a barra de cima fica só com o botão da leitura, e os botões do quadro cabem numa fileira */
+  body.sim-aberto .pecas,body.sim-aberto #b-separar{display:none}
+  /* Na tela ficam "Ler" e "Fechar"; o leitor de tela continua ouvindo o nome inteiro */
+  .sim .longo{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sim .acoes{flex-wrap:nowrap}
+  .sim .acoes button{padding:0 10px;flex:1 1 auto;justify-content:center;white-space:nowrap}
+  .sim{padding:10px 12px}
+  .sim h2{font-size:.95rem}
+}
+/* Celular estreito (360 px): as letras dos botões das peças um pouco menores, para os cinco caberem numa fileira
+   (fica depois do bloco de 560 px, para valer sobre o espaço de 10 px de lá) */
+@media (max-width:380px){.pecas button{font-size:.84rem;padding:0 8px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="cena" tabindex="0" aria-label="A lanterna NIR em 3D: o cabo com a tela, o botão azul, o botão vermelho e a chave liga-desliga; na frente larga, a placa ESP32-S3 com a câmera OV5640, a lente macro e o arco dos LEDs. As setas para a esquerda e a direita giram a cena; mais e menos, ou as setas para cima e para baixo, aproximam e afastam."></canvas>
+
+<div class="barra">
+  <div class="pecas" role="group" aria-label="Mostrar ou esconder cada grupo de peças">
+    <!-- No celular só o nome curto aparece ("Câmera", "LEDs", "Botões"); o resto do nome fica para o leitor de tela -->
+    <button type="button" data-peca="carcaca" aria-pressed="true"><i style="background:#64786E"></i>Carcaça</button>
+    <button type="button" data-peca="tela" aria-pressed="true"><i style="background:linear-gradient(135deg,#0B0D10 50%,#B5202B 50%)"></i>Tela</button>
+    <button type="button" data-peca="camera" aria-pressed="true"><i style="background:linear-gradient(135deg,#15171B 50%,#3E7FA6 50%)"></i><span>Câmera<span class="longo"> e lente</span></span></button>
+    <button type="button" data-peca="leds" aria-pressed="true"><i style="background:#563624"></i><span><span class="longo">Arco dos </span>LEDs</span></button>
+    <button type="button" data-peca="botoes" aria-pressed="true"><i style="background:linear-gradient(135deg,#1F5FD6 50%,#C62828 50%)"></i><span>Botões<span class="longo"> e chave</span></span></button>
+  </div>
+  <div class="botoes">
+    <!-- O nome vai num span só: assim o espaço entre "Separar" e "as peças" é um espaço normal, e não o vão de 8 px do botão -->
+    <button type="button" id="b-separar" aria-pressed="false"><span>Separar<span class="longo"> as peças</span></span></button>
+    <button type="button" id="b-leitura" aria-expanded="false" aria-controls="sim"><span>Leitura<span class="longo"> da madeira</span></span></button>
+  </div>
+</div>
+
+<section class="sim" id="sim" hidden aria-labelledby="sim-t">
+  <h2 id="sim-t">Leitura da madeira (simulação)</h2>
+  <p class="intro">Simulação com dados de exemplo: a lanterna encosta na madeira, acende os LEDs, fotografa de perto e a tela mostra a espécie sugerida, com a confiança. Quem confirma a espécie é o especialista.</p>
+  <ol id="sim-passos"></ol>
+  <p class="estado" id="sim-estado" role="status" aria-live="polite"></p>
+  <div class="acoes">
+    <button type="button" id="sim-ok"><span>Ler<span class="longo"> a madeira</span></span></button>
+    <button type="button" id="sim-fechar">Fechar</button>
+  </div>
+  <p class="so-leitor" id="sim-voz" role="status" aria-live="polite"></p>
+</section>
+
+<div class="controles" role="group" aria-label="Mover a cena">
+  <button type="button" data-girar="1">Girar ←</button>
+  <button type="button" data-girar="-1">Girar →</button>
+  <button type="button" data-zoom="0.8">Aproximar</button>
+  <button type="button" data-zoom="1.25">Afastar</button>
+</div>
+
+<div class="ficha" id="ficha" hidden aria-live="polite"><b id="f-nome"></b><span id="f-medida"></span></div>
+<p class="dica">Arraste para girar · toque numa peça para ver o nome e os detalhes</p>
+<p class="aviso" id="aviso" hidden>Este aparelho não conseguiu abrir a cena 3D.</p>
+
+<script type="module">
+// A cena da lanterna: carrega o GLB, deixa a lanterna em pé (a frente larga para cima e a tela para a câmera) e no centro,
+// desenha a tela por cima do vidro e liga os botões (mostrar ou esconder peças, separar, girar e aproximar, e a leitura simulada).
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('cena');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (erro) {
+  document.getElementById('aviso').hidden = false;
+  throw erro;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- tema: o mesmo do site (fica guardado no aparelho e muda junto quando o site troca) ----------
+const cena = new THREE.Scene();
+function aplicarTema() {
+  let escuro = false;
+  try { escuro = localStorage.getItem('ybyra.site.tema') === 'escuro'; } catch {}
+  document.body.classList.toggle('noite', escuro);
+  cena.background = new THREE.Color(escuro ? '#121A14' : '#F1E9E0');
+}
+aplicarTema();
+addEventListener('storage', (e) => { if (e.key === 'ybyra.site.tema') aplicarTema(); });
+
+// ---------- luz (a mesma da garra) ----------
+cena.add(new THREE.HemisphereLight(0xffffff, 0x8a7a62, 1.6));
+const sol = new THREE.DirectionalLight(0xfff2dd, 2.4);
+sol.position.set(2, 4, 3);
+cena.add(sol);
+const contraluz = new THREE.DirectionalLight(0xffffff, 0.8);
+contraluz.position.set(-3, 2, -2);
+cena.add(contraluz);
+
+// ---------- câmera e controle do mouse e do dedo ----------
+const camera = new THREE.PerspectiveCamera(40, 1, 0.001, 10);
+const controles = new OrbitControls(camera, canvas);
+controles.enableDamping = true;
+controles.enablePan = false;
+
+// A direção de onde a câmera olha no começo: de frente para a tela, um pouco à direita e de cima
+const DIRECAO_INICIAL = new THREE.Vector3(0.55, 0.3, 1);
+
+// Os grupos dos botões de cima: cada um junta as partes do GLB que ele mostra ou esconde
+const GRUPOS = {
+  carcaca: ['carcaca_lado_da_tela', 'carcaca_outro_lado'],
+  tela: ['tela'],
+  camera: ['placa_esp32_s3_cam', 'cama_da_placa', 'tampa_da_placa', 'lente_macro'],
+  leds: ['arco_dos_leds'],
+  botoes: ['botao_azul', 'botao_vermelho', 'chave_liga_desliga'],
+};
+// O nome de cada parte e o que dizer dela ao tocar. As medidas vêm das caixas das peças no arquivo STEP (em mm).
+const NOMES = {
+  carcaca_lado_da_tela: 'Carcaça, metade da tela', carcaca_outro_lado: 'Carcaça, metade de trás', tela: 'Tela TFT de 2,8 polegadas (ILI9341)',
+  placa_esp32_s3_cam: 'Placa ESP32-S3 com a câmera OV5640', cama_da_placa: 'Cama da placa', tampa_da_placa: 'Tampa da placa',
+  lente_macro: 'Lente macro 0,45x', arco_dos_leds: 'Arco dos LEDs', botao_azul: 'Botão azul', botao_vermelho: 'Botão vermelho',
+  chave_liga_desliga: 'Chave liga-desliga', madeira: 'Madeira (exemplo)',
+};
+const MEDIDA_CARCACA = 'A carcaça tem duas metades. Comprimento: 246 mm; o cabo tem Ø 60 mm, e a frente, Ø 110 mm.';
+const DETALHES = {
+  carcaca_lado_da_tela: MEDIDA_CARCACA,
+  carcaca_outro_lado: MEDIDA_CARCACA,
+  tela: 'Mostra a leitura. Vidro de 49 × 66 mm, com o encaixe do cartão SD atrás.',
+  placa_esp32_s3_cam: 'A câmera olha para a frente, pela lente macro. Placa de 28 × 56 mm, com duas entradas USB-C.',
+  cama_da_placa: 'Segura a placa ESP32-S3 na frente da lanterna, atrás da lente.',
+  tampa_da_placa: 'Fecha a cama da placa, por cima.',
+  lente_macro: 'Grande-angular com macro, na frente da câmera. Ø 50,8 mm.',
+  arco_dos_leds: 'Em volta da lente, com os furos dos LEDs. Ø 69 mm.',
+  botao_azul: 'À esquerda, embaixo da tela. Chave de 12 × 12 mm.',
+  botao_vermelho: 'À direita, embaixo da tela. Chave de 12 × 12 mm.',
+  chave_liga_desliga: 'Perto do fim do cabo.',
+  madeira: 'Um pedaço de madeira só para a simulação.',
+};
+// Ao separar (em mm, no sistema do modelo: z é o comprimento da lanterna, x aponta para fora da tela):
+// a metade de trás recua, a tela, os botões e a chave saem para a frente, e as peças da frente larga sobem em fila, saindo da carcaça
+const SEPARAR = {
+  carcaca_outro_lado: [-45, 0, 0],
+  tela: [28, 0, 0], botao_azul: [28, 0, 0], botao_vermelho: [28, 0, 0], chave_liga_desliga: [28, 0, 0],
+  cama_da_placa: [0, 0, 62], placa_esp32_s3_cam: [0, 0, 62], tampa_da_placa: [0, 0, 80], arco_dos_leds: [0, 0, 96], lente_macro: [0, 0, 112],
+};
+const pecas = {};     // cada parte do GLB: o nó e a posição montada
+const partes = {};    // cada parte do GLB pelo nome (para destacar ao tocar)
+let tamanho = 0.25;
+let madeira = null, telaDesenho = null, luzLeds = null;
+
+// A leitura de exemplo: a mesma do teste do sistema para a leitura de espécie (Jatobá, Hymenaea courbaril, com 92% de confiança).
+// É só um exemplo para a simulação: não é a precisão da IA.
+const ESPECIE = 'Jatobá', CIENTIFICO = 'Hymenaea courbaril', CONFIANCA = 92;
+
+// ---------- desenhos (texturas) ----------
+function tela(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function textura(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// Os veios da madeira: linhas onduladas, mais escuras e mais claras, sobre o marrom da madeira do site
+function veios(g, w, h, escala) {
+  g.fillStyle = '#6B4630'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) {
+    const y0 = (i / 46) * h, amp = (4 + (i % 5) * 2) * escala, fase = i * 1.7;
+    g.strokeStyle = i % 3 === 0 ? 'rgba(52,30,18,.55)' : i % 3 === 1 ? 'rgba(126,85,57,.6)' : 'rgba(86,54,36,.5)';
+    g.lineWidth = (1 + (i % 4)) * escala;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / (60 * escala) + fase) * amp + Math.sin(x / (23 * escala) + fase * 2) * amp * 0.3);
+    g.stroke();
+  }
+}
+function texturaMadeira() { const c = tela(512, 512), g = c.getContext('2d'); veios(g, 512, 512, 1); return textura(c); }
+
+// A tela da lanterna (2,8 polegadas, em pé): a área que acende tem 43,2 × 57,6 mm; o desenho tem 20 pontos por mm.
+// Estados: 'pronta' (esperando), 'lendo' (com a barra de andamento e, depois da foto, a foto de perto) e 'resultado'.
+const TW = 864, TH = 1152;
+function desenharTela(estado, andamento) {
+  const c = tela(TW, TH), g = c.getContext('2d');
+  g.fillStyle = '#0E1512'; g.fillRect(0, 0, TW, TH);
+  g.textBaseline = 'alphabetic';
+  // A faixa de cima: o nome do sistema e o aviso de que é uma simulação
+  g.fillStyle = '#1E2A20'; g.fillRect(0, 0, TW, 112);
+  g.font = '700 44px Lato, system-ui, sans-serif'; g.fillStyle = '#D5C4A1'; g.textAlign = 'left';
+  g.fillText('Y B Y R A', 44, 74);
+  g.font = '400 40px Lato, system-ui, sans-serif'; g.fillStyle = '#A9B5AD'; g.textAlign = 'right';
+  g.fillText('simulação', TW - 44, 72);
+  g.textAlign = 'center';
+  if (estado === 'pronta') {
+    g.font = '700 150px Lato, system-ui, sans-serif'; g.fillStyle = '#F1E9E0'; g.fillText('Pronta', TW / 2, 500);
+    g.font = '400 62px Lato, system-ui, sans-serif'; g.fillStyle = '#D5C4A1'; g.fillText('Encoste na madeira', TW / 2, 610);
+  } else if (estado === 'lendo') {
+    g.font = '700 140px Lato, system-ui, sans-serif'; g.fillStyle = '#F1E9E0'; g.fillText('Lendo…', TW / 2, 300);
+    // A foto de perto da madeira (desenhada), depois que a câmera fotografa
+    if (andamento >= 0.4) {
+      g.save(); g.beginPath(); g.rect(132, 380, 600, 420); g.clip(); g.translate(132, 380); veios(g, 600, 420, 2.4); g.restore();
+      g.strokeStyle = '#D5C4A1'; g.lineWidth = 6; g.strokeRect(132, 380, 600, 420);
+    }
+    g.fillStyle = '#2C3D30'; g.fillRect(92, 880, TW - 184, 44);
+    g.fillStyle = '#D5C4A1'; g.fillRect(92, 880, (TW - 184) * andamento, 44);
+  } else {
+    g.font = '400 54px Lato, system-ui, sans-serif'; g.fillStyle = '#D5C4A1'; g.fillText('Espécie sugerida', TW / 2, 230);
+    g.font = '700 150px Lato, system-ui, sans-serif'; g.fillStyle = '#F1E9E0'; g.fillText(ESPECIE, TW / 2, 400);
+    g.font = 'italic 400 64px Lato, system-ui, sans-serif'; g.fillStyle = '#D5C4A1'; g.fillText(CIENTIFICO, TW / 2, 500);
+    g.textAlign = 'left'; g.font = '400 56px Lato, system-ui, sans-serif'; g.fillStyle = '#D5C4A1'; g.fillText('Confiança', 92, 690);
+    g.textAlign = 'right'; g.font = '700 110px Lato, system-ui, sans-serif'; g.fillStyle = '#F1E9E0'; g.fillText(CONFIANCA + '%', TW - 92, 700);
+    g.fillStyle = '#2C3D30'; g.fillRect(92, 750, TW - 184, 44);
+    g.fillStyle = '#A9D3AE'; g.fillRect(92, 750, (TW - 184) * CONFIANCA / 100, 44);
+    g.textAlign = 'center'; g.font = '400 48px Lato, system-ui, sans-serif'; g.fillStyle = '#F1E9E0'; g.fillText('O especialista confirma', TW / 2, 920);
+  }
+  // Embaixo, sempre: os dados são de exemplo
+  g.textAlign = 'center'; g.font = '400 40px Lato, system-ui, sans-serif'; g.fillStyle = '#A9B5AD'; g.fillText('Dados de exemplo', TW / 2, TH - 56);
+  return textura(c);
+}
+let estadoTela = 'pronta', andamentoTela = 0;
+function pintarTela(estado, andamento = 0) {
+  estadoTela = estado; andamentoTela = andamento;
+  if (!telaDesenho) return;
+  const m = telaDesenho.material; if (m.map) m.map.dispose();
+  m.map = desenharTela(estado, andamento); m.needsUpdate = true;
+}
+
+// ---------- o que a cena acrescenta ao modelo (em mm, no sistema do modelo) ----------
+// A imagem da tela fica 0,05 mm acima do vidro (x = 26,6 mm), na área que acende: 43,2 mm de largura (y) por 57,6 de altura (z),
+// com a borda maior do lado da fita (perto da frente larga). O "para cima" da imagem é a frente larga, como na lanterna em pé.
+function montarTela(noTela) {
+  const plano = new THREE.Mesh(new THREE.PlaneGeometry(43.2, 57.6), new THREE.MeshBasicMaterial({ toneMapped: false }));
+  plano.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
+  plano.position.set(26.65, 0, 101.6);
+  plano.name = 'tela_imagem';
+  noTela.add(plano);
+  telaDesenho = plano;
+  pintarTela(estadoTela, andamentoTela);
+}
+// A madeira da simulação: um pedaço de 140 × 140 × 26 mm que desce até encostar na boca da frente larga (z = 246 mm)
+const Z_PARADA = 246 + 64 + 13, Z_ENCOSTA = 246 + 0.3 + 13;
+let zMadeira = Z_PARADA;
+function montarMadeira(raiz) {
+  const mat = new THREE.MeshStandardMaterial({ map: texturaMadeira(), roughness: 0.85, emissive: '#D5C4A1', emissiveIntensity: 0 });
+  madeira = new THREE.Mesh(new THREE.BoxGeometry(140, 140, 26), mat);
+  madeira.name = 'madeira';
+  madeira.position.set(0, 0, Z_PARADA);
+  madeira.visible = false;
+  raiz.add(madeira);
+  partes.madeira = madeira;
+  // A luz dos LEDs: acende por dentro da frente larga durante a leitura
+  luzLeds = new THREE.PointLight('#FFF1D6', 0, 0, 2);
+  luzLeds.position.set(0, 0, 212);
+  raiz.add(luzLeds);
+}
+
+new GLTFLoader().load('assets/3d/lanterna.glb', (gltf) => {
+  const modelo = gltf.scene;
+  // O STEP tem o comprimento da lanterna no eixo Z e a tela olhando para +X: aqui a lanterna fica em pé (Z vira o "para cima")
+  // e gira um quarto de volta, para a tela olhar para a câmera
+  modelo.rotation.set(-Math.PI / 2, -Math.PI / 2, 0, 'YXZ');
+  modelo.updateMatrixWorld(true);
+  const caixa = new THREE.Box3().setFromObject(modelo);
+  modelo.position.sub(caixa.getCenter(new THREE.Vector3()));
+  tamanho = caixa.getSize(new THREE.Vector3()).length();
+  cena.add(modelo);
+  // Cada peça com o próprio material (para destacar uma sem acender as outras da mesma cor)
+  modelo.traverse((o) => {
+    if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color('#D5C4A1'); o.material.emissiveIntensity = 0; }
+    if (NOMES[o.name]) { pecas[o.name] = { no: o, base: o.position.clone() }; partes[o.name] = o; }
+  });
+  // A tela e a madeira entram no sistema das peças (em mm): o nó pai da tela é o que traz a escala de mm para metros.
+  // (O nome "lanterna_montagem" aparece na cena e nesse nó; por isso o pai da tela, e não a busca pelo nome.)
+  const raizMm = pecas.tela.no.parent;
+  montarTela(pecas.tela.no);
+  montarMadeira(raizMm);
+  medirEsfera(modelo);
+  camera.position.copy(controles.target).add(DIRECAO_INICIAL);
+  enquadrar(true);
+  document.fonts?.ready.then(() => pintarTela(estadoTela, andamentoTela));
+}, undefined, () => { document.getElementById('aviso').hidden = false; });
+
+// ---------- mostrar ou esconder cada grupo de peças ----------
+function mostrarGrupo(grupo, visivel) {
+  document.querySelector(`[data-peca="${grupo}"]`).setAttribute('aria-pressed', visivel);
+  GRUPOS[grupo].forEach((n) => { if (pecas[n]) pecas[n].no.visible = visivel; });
+}
+document.querySelectorAll('[data-peca]').forEach((b) => b.addEventListener('click', () => mostrarGrupo(b.dataset.peca, b.getAttribute('aria-pressed') !== 'true')));
+
+// ---------- separar as peças (com "menos movimento" ligado, vai direto, sem animação) ----------
+let separar = 0, alvoSeparar = 0;
+const botaoSeparar = document.getElementById('b-separar');
+botaoSeparar.addEventListener('click', () => {
+  alvoSeparar = alvoSeparar ? 0 : 1;
+  if (semMovimento) separar = alvoSeparar;
+  botaoSeparar.setAttribute('aria-pressed', alvoSeparar === 1);
+  botaoSeparar.innerHTML = '<span>' + (alvoSeparar ? 'Juntar' : 'Separar') + '<span class="longo"> as peças</span></span>';
+});
+
+// ---------- enquadramento: a lanterna inteira cabe na tela, em qualquer tamanho (a mesma conta da garra) ----------
+// Os cantos de cada peça são levados para a tela; a câmera fica na menor distância em que todos caem no espaço livre
+// entre as barras de botões (e ao lado ou acima do quadro da leitura, quando ele está aberto).
+// A lanterna montada fica no meio desse espaço (pela silhueta de verdade); a separada só precisa caber.
+// Na leitura, contam a montada e a madeira (vista geral) ou só a tela (vista de perto).
+let esfera = null, mexeu = false, pontosMontada = [], pontosSeparada = [], pontosMadeira = [], pontosPerto = [], silhueta = [];
+// Só os cantos da área acesa da tela: a vista de perto em quadro baixo (celular pequeno com o quadro da leitura aberto)
+let pontosSoTela = [];
+// Os vértices da madeira (no alto e encostada): com a silhueta da lanterna, põem as duas juntas no meio, na vista geral da leitura
+let silhuetaMadeira = [];
+// O ponto em volta do qual a câmera gira: o meio da lanterna montada (na vista de perto, o meio da tela, contado na hora)
+let centroMontada = new THREE.Vector3();
+// A vista da leitura que está valendo ('geral', 'perto' ou nenhuma, se a pessoa mexeu na distância) e o ângulo escolhido ao girar
+let vistaLeitura = null, direcaoLeitura = null;
+// Para onde a câmera e o ponto de giro estão deslizando (vazio = parados)
+let alvoCamera = null, alvoMira = null;
+function aplicarSeparacao(s) {
+  for (const [nome, p] of Object.entries(pecas)) {
+    const d = SEPARAR[nome] || [0, 0, 0];
+    p.no.position.set(p.base.x + d[0] * s, p.base.y + d[1] * s, p.base.z + d[2] * s);
+  }
+}
+const daMadeira = (o) => o === madeira;
+// Os 8 cantos da caixa de cada peça, já na posição da cena
+function guardarCantos(raiz, lista, pular) {
+  raiz.updateMatrixWorld(true);
+  raiz.traverse((o) => {
+    if (!o.isMesh || (pular && pular(o))) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) lista.push(new THREE.Vector3(x, y, z).applyMatrix4(o.matrixWorld));
+  });
+}
+// Os pontos de verdade de cada peça (os vértices), já na posição da cena: a borda que se vê na tela sai deles.
+// Servem para pôr a lanterna no meio (os cantos das caixas passam da peça redonda e puxariam a lanterna para o lado).
+function guardarVertices(raiz, lista, pular) {
+  raiz.updateMatrixWorld(true);
+  raiz.traverse((o) => {
+    if (!o.isMesh || (pular && pular(o))) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) lista.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+  });
+}
+function medirEsfera(modelo) {
+  pontosMontada = []; pontosSeparada = []; pontosMadeira = []; pontosPerto = []; silhueta = []; silhuetaMadeira = []; pontosSoTela = [];
+  aplicarSeparacao(0); guardarCantos(modelo, pontosMontada, daMadeira); guardarVertices(modelo, silhueta, daMadeira);
+  aplicarSeparacao(1); guardarCantos(modelo, pontosSeparada, daMadeira);
+  // A madeira só conta na leitura (com as peças juntas): parada no alto e encostada.
+  // A vista de perto mostra a tela inteira com os dois botões embaixo dela.
+  aplicarSeparacao(0); modelo.updateMatrixWorld(true);
+  ['tela', 'botao_azul', 'botao_vermelho'].forEach((n) => guardarCantos(pecas[n].no, pontosPerto));
+  guardarCantos(telaDesenho, pontosSoTela);
+  const zSalvo = madeira.position.z;
+  for (const z of [Z_PARADA, Z_ENCOSTA]) { madeira.position.z = z; guardarCantos(madeira, pontosMadeira); guardarVertices(madeira, silhuetaMadeira); }
+  madeira.position.z = zSalvo;
+  aplicarSeparacao(separar); modelo.updateMatrixWorld(true);
+  esfera = new THREE.Sphere().setFromPoints(pontosMontada.concat(pontosSeparada));
+  tamanho = esfera.radius * 2;
+  // A câmera gira em volta do meio da lanterna montada: é ela que fica no centro
+  centroMontada = new THREE.Box3().setFromPoints(pontosMontada).getCenter(new THREE.Vector3());
+  controles.target.copy(centroMontada);
+}
+// O espaço que as barras e o quadro da leitura tiram da tela, em px
+function areaLivre() {
+  const barra = document.querySelector('.barra').getBoundingClientRect().bottom + 8;
+  const baixo = innerHeight - document.querySelector('.controles').getBoundingClientRect().top + 8;
+  let direita = 0, baixoPainel = 0;
+  if (!painel.hidden) {
+    const p = painel.getBoundingClientRect();
+    if (innerWidth > 560) direita = innerWidth - p.left + 8; else baixoPainel = innerHeight - p.top + 8 - baixo;
+  }
+  return { cima: barra, baixo: baixo + Math.max(0, baixoPainel), esquerda: 10, direita: Math.max(10, direita) };
+}
+// Desloca a imagem para o meio do espaço livre e devolve a menor distância, na direção dada a partir da mira,
+// em que todos os cantos das peças caem nesse espaço (procura por metades: 24 tentativas)
+function distanciaQueCabe(direcao, pontos, mira = controles.target) {
+  const W = innerWidth, H = innerHeight, a = areaLivre();
+  camera.setViewOffset(W, H, (a.direita - a.esquerda) / 2, (a.baixo - a.cima) / 2, W, H);
+  camera.updateProjectionMatrix();
+  const dir = direcao.clone().normalize(), salvo = camera.position.clone(), p = new THREE.Vector3();
+  const cabe = (d) => {
+    camera.position.copy(mira).addScaledVector(dir, d);
+    camera.lookAt(mira); camera.updateMatrixWorld(true);
+    for (const q of pontos) {
+      p.copy(q).project(camera);
+      const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
+      if (p.z > 1 || x < a.esquerda || x > W - a.direita || y < a.cima || y > H - a.baixo) return false;
+    }
+    return true;
+  };
+  let perto = esfera.radius * 0.3, longe = esfera.radius * 12;
+  for (let i = 0; i < 24; i++) { const meio = (perto + longe) / 2; if (cabe(meio)) longe = meio; else perto = meio; }
+  camera.position.copy(salvo); camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+  return longe;
+}
+// Quanto a lanterna montada está fora do meio do espaço livre, vista de "pos" olhando para "mira" (pela silhueta de verdade):
+// devolve o passo de lado (e para cima ou para baixo) que a câmera e o ponto de giro dão juntos para pôr a lanterna no meio.
+// "pontos" muda na vista geral da leitura: aí vão a lanterna e a madeira juntas.
+function desvioDoMeio(pos, mira, pontos = silhueta) {
+  const a = areaLivre(), W = innerWidth, H = innerHeight, p = new THREE.Vector3(), salvo = camera.position.clone();
+  camera.position.copy(pos); camera.lookAt(mira); camera.updateMatrixWorld(true);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const q of pontos) { p.copy(q).project(camera); const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const dx = (x0 + x1) / 2 - (a.esquerda + (W - a.direita)) / 2, dy = (y0 + y1) / 2 - (a.cima + (H - a.baixo)) / 2;
+  const porPx = 2 * pos.distanceTo(mira) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / H;
+  const mov = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(dx * porPx)
+    .add(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-dy * porPx));
+  camera.position.copy(salvo); camera.lookAt(controles.target); camera.updateMatrixWorld(true);
+  return mov;
+}
+// O enquadramento geral. "animar": a câmera desliza até o lugar novo (ao fechar a leitura); se ela já estava deslizando
+// (girando, por exemplo), também continua deslizando; senão (como ao mudar o tamanho da tela), vai direto.
+function enquadrar(acertarDistancia, animar) {
+  if (!esfera) return;
+  // Parte de onde a câmera está indo, se ela estiver deslizando, para não desfazer um giro no meio do caminho
+  const indo = !!alvoCamera, mira = (alvoMira || controles.target).clone();
+  const v = (alvoCamera || camera.position).clone().sub(mira);
+  if (v.lengthSq() < 1e-12) v.copy(DIRECAO_INICIAL);
+  // A lanterna montada e a separada têm de caber, para o "Separar as peças" não jogar nada para fora da tela
+  const todos = pontosMontada.concat(pontosSeparada);
+  let distancia = distanciaQueCabe(v, todos, mira);
+  if (acertarDistancia || !mexeu) {
+    // Duas voltas: põe na distância, centraliza a montada e confere de novo que tudo ainda cabe
+    for (let volta = 0; volta < 2; volta++) {
+      v.setLength(distancia);
+      mira.add(desvioDoMeio(mira.clone().add(v), mira));
+      distancia = distanciaQueCabe(v, todos, mira);
+    }
+    v.setLength(distancia);
+    irPara(mira.clone().add(v), mira, !(indo || animar));
+  }
+  // O limite de perto nunca empurra a câmera para longe de onde ela já está (a vista de perto da leitura chega mais perto)
+  const agora = (alvoCamera || camera.position).distanceTo(alvoMira || controles.target);
+  controles.minDistance = Math.min(esfera.radius * 0.6, agora * 0.95);
+  controles.maxDistance = distancia * 2.6;
+  controles.update();
+  return distancia;
+}
+// Refaz o enquadramento certo para a hora: a vista da leitura (se ela estiver valendo) ou o geral
+function reenquadrar() {
+  if (!esfera) return;
+  if (!painel.hidden && vistaLeitura) vistaDaLeitura(vistaLeitura); else enquadrar(false);
+}
+
+// ---------- girar e aproximar pelos botões e pelo teclado ----------
+// Cada toque gira 20° em volta da lanterna ou chega 20% mais perto (ou longe), dentro dos limites do mouse.
+const EIXO_Y = new THREE.Vector3(0, 1, 0);
+// Quem mexe na câmera (arrastando, com a roda ou com Aproximar e Afastar) escolhe a distância: ela não volta sozinha
+controles.addEventListener('start', () => { alvoCamera = null; alvoMira = null; mexeu = true; vistaLeitura = null; });
+function moverCamera(girar, zoom) {
+  // Gira e aproxima a partir de onde a câmera está indo, em volta do ponto de giro de destino
+  const mira = (alvoMira || controles.target).clone();
+  const v = (alvoCamera || camera.position).clone().sub(mira);
+  if (girar) v.applyAxisAngle(EIXO_Y, girar * (Math.PI / 9));
+  if (zoom) {
+    mexeu = true; vistaLeitura = null;
+    v.setLength(THREE.MathUtils.clamp(v.length() * zoom, controles.minDistance, controles.maxDistance));
+  }
+  // Girar na leitura: o quadro que muda de altura continua ajustando a vista, mas do ângulo que a pessoa escolheu
+  if (girar && vistaLeitura) direcaoLeitura = v.clone().normalize();
+  irPara(mira.add(v));
+}
+// Leva a câmera (e o ponto de giro, quando ele vem junto) para o lugar novo.
+// Com "menos movimento", ou quando é para ir direto, vai na hora; senão, desliza até lá.
+function irPara(posicao, mira, direto) {
+  if (direto || semMovimento) {
+    camera.position.copy(posicao); alvoCamera = null;
+    if (mira) { controles.target.copy(mira); alvoMira = null; }
+  } else {
+    alvoCamera = posicao.clone();
+    if (mira) alvoMira = mira.clone();
+  }
+}
+document.querySelectorAll('[data-girar]').forEach((b) => b.addEventListener('click', () => moverCamera(Number(b.dataset.girar), 0)));
+document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => moverCamera(0, Number(b.dataset.zoom))));
+// As teclas só mexem na cena com o foco nela ou nos botões de mover, para não atrapalhar quem rola a página
+const TECLAS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 0.8], ArrowDown: [0, 1.25], '+': [0, 0.8], '=': [0, 0.8], '-': [0, 1.25] };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { destacar(null); return; }
+  const passo = TECLAS[e.key];
+  if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;
+  const foco = document.activeElement;
+  if (foco !== canvas && !foco.closest('.controles')) return;
+  e.preventDefault();
+  moverCamera(passo[0], passo[1]);
+});
+
+// ---------- tocar numa parte: destaca e mostra o nome e os detalhes ----------
+const ficha = document.getElementById('ficha');
+let destacada = null, ledsAcesos = false;
+// O brilho de cada peça: a tocada acende de leve; o arco dos LEDs acende forte durante a leitura
+function pintarBrilho() {
+  Object.entries(partes).forEach(([n, g]) => g.traverse((o) => {
+    if (!o.isMesh || !o.material.emissive) return;
+    const leds = n === 'arco_dos_leds' && ledsAcesos;
+    o.material.emissive.set(leds ? '#FFF1D6' : '#D5C4A1');
+    o.material.emissiveIntensity = leds ? 0.9 : n === destacada ? 0.25 : 0;
+  }));
+}
+function destacar(nome) {
+  destacada = nome; pintarBrilho();
+  ficha.hidden = !nome;
+  if (nome) { document.getElementById('f-nome').textContent = NOMES[nome]; document.getElementById('f-medida').textContent = DETALHES[nome]; }
+}
+// Uma peça escondida (ou dentro de um grupo escondido) não pode ser tocada, mesmo estando no caminho do raio
+const aparece = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+const raio = new THREE.Raycaster(), ponto = new THREE.Vector2();
+let apertou = null;
+canvas.addEventListener('pointerdown', (e) => { apertou = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!apertou) return;
+  const andou = Math.hypot(e.clientX - apertou[0], e.clientY - apertou[1]);
+  apertou = null;
+  if (andou > 6) return; // foi um arrasto para girar, não um toque
+  const caixa = canvas.getBoundingClientRect();
+  ponto.set(((e.clientX - caixa.left) / caixa.width) * 2 - 1, -((e.clientY - caixa.top) / caixa.height) * 2 + 1);
+  raio.setFromCamera(ponto, camera);
+  const toque = raio.intersectObjects(Object.values(partes), true).find((h) => h.object.isMesh && aparece(h.object));
+  let alvo = toque ? toque.object : null;
+  while (alvo && !NOMES[alvo.name]) alvo = alvo.parent;
+  destacar(alvo ? alvo.name : null);
+});
+
+// ---------- a leitura simulada da madeira ----------
+// Passo a passo: a madeira encosta na frente da lanterna, os LEDs acendem, a câmera fotografa, a IA sugere a espécie
+// e a tela mostra a espécie com a confiança. Com dados de exemplo; quem confirma a espécie é o especialista.
+const painel = document.getElementById('sim'), botaoLeitura = document.getElementById('b-leitura');
+const lista = document.getElementById('sim-passos'), estado = document.getElementById('sim-estado');
+const botaoOk = document.getElementById('sim-ok');
+const PASSOS = [
+  { id: 'encosta', txt: 'A frente da lanterna encosta na madeira.' },
+  { id: 'luz', txt: 'O arco dos LEDs acende e ilumina a madeira.' },
+  { id: 'foto', txt: 'A câmera fotografa a madeira de perto, pela lente macro.' },
+  { id: 'ia', txt: 'A IA sugere a espécie pela foto.' },
+  { id: 'tela', txt: 'A tela mostra a espécie e a confiança.' },
+];
+const lis = {};
+PASSOS.forEach((p) => {
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="marca" aria-hidden="true">○</span><span><span class="so-leitor"></span><span class="txt"></span><span class="res"></span></span>';
+  li.querySelector('.txt').textContent = p.txt; lista.append(li); lis[p.id] = li;
+});
+const MARCA = { espera: '○', atual: '▸', feito: '✓' };
+// O símbolo (○ ▸ ✓) é só desenho; o leitor de tela ouve a palavra: "Agora" ou "Feito"
+const PALAVRA = { espera: '', atual: 'Agora: ', feito: 'Feito: ' };
+const voz = document.getElementById('sim-voz');
+function marcar(id, como, resultado) {
+  const li = lis[id];
+  li.classList.remove('atual', 'ultimo'); if (como === 'atual') li.classList.add(como);
+  li.querySelector('.marca').textContent = MARCA[como];
+  li.querySelector('.so-leitor').textContent = PALAVRA[como];
+  li.querySelector('.res').textContent = resultado || '';
+  // Cada passo que começa é falado uma vez, numa região à parte (a lista inteira não é relida)
+  if (como === 'atual') { voz.textContent = `Passo ${PASSOS.findIndex((p) => p.id === id) + 1} de ${PASSOS.length}: ${PASSOS.find((p) => p.id === id).txt}`; mostrarNoQuadro(li); }
+}
+// Em tela baixa o quadro da leitura rola por dentro: ele rola sozinho até o passo de agora e, no fim, até o resultado.
+// (Mexe só na rolagem do quadro, nunca na da página do site em volta.)
+function mostrarNoQuadro(el) {
+  if (painel.hidden) return;
+  const q = painel.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.bottom > q.bottom) painel.scrollTop += r.bottom - q.bottom + 12;
+  else if (r.top < q.top) painel.scrollTop -= q.top - r.top + 12;
+}
+// A carcaça fica meio transparente enquanto os LEDs e a câmera trabalham, para eles aparecerem por dentro
+function carcacaTransparente(sim) {
+  GRUPOS.carcaca.forEach((n) => partes[n] && partes[n].traverse((o) => {
+    if (!o.isMesh) return;
+    o.material.transparent = sim; o.material.opacity = sim ? 0.3 : 1; o.material.depthWrite = !sim; o.material.needsUpdate = true;
+  }));
+}
+function acenderLeds(sim) {
+  ledsAcesos = sim; pintarBrilho();
+  if (luzLeds) luzLeds.intensity = sim ? 0.02 : 0;
+}
+function zerar() {
+  PASSOS.forEach((p) => marcar(p.id, 'espera'));
+  estado.textContent = ''; estado.className = 'estado';
+  zMadeira = Z_PARADA; acenderLeds(false); carcacaTransparente(false);
+  pintarTela('pronta');
+  if (madeira && semMovimento) madeira.position.z = Z_PARADA;
+}
+zerar();
+let fichaRodada = 0;
+const esperar = (ms) => new Promise((r) => setTimeout(r, semMovimento ? ms * 0.4 : ms));
+// A vista da leitura: de frente para a tela, um pouco à direita e de cima (assim a tela fica de pé para ler).
+// Se a pessoa girou durante a leitura, vale o ângulo dela.
+// "geral": a lanterna montada e a madeira. "perto": a tela e os dois botões, para a espécie ficar legível também no quadro
+// pequeno do celular (com uma folga de 12% em volta).
+const DIRECAO_LEITURA = new THREE.Vector3(0.3, 0.28, 1).normalize();
+function vistaDaLeitura(modo) {
+  if (!esfera) return;
+  vistaLeitura = modo;
+  const perto = modo === 'perto', dir = (direcaoLeitura || DIRECAO_LEITURA).clone();
+  // A tela sai do lugar quando as peças estão separadas: na leitura elas estão juntas, então vale a posição montada
+  // Em quadro baixo (menos de 260 px livres na altura, como no celular de 320 × 568 com a leitura aberta), a vista de perto
+  // fica só com a área acesa da tela, sem a borda e os botões: assim o nome da espécie não fica pequeno demais para ler
+  const a = areaLivre(), baixo = innerHeight - a.cima - a.baixo < 260;
+  const pontos = !perto ? pontosMontada.concat(pontosMadeira) : baixo ? pontosSoTela : pontosPerto;
+  const mira = (!perto ? centroMontada : new THREE.Box3().setFromPoints(pontos).getCenter(new THREE.Vector3())).clone();
+  let d = distanciaQueCabe(dir, pontos, mira);
+  // Na vista geral, a lanterna e a madeira (que fica por cima) vão juntas para o meio do espaço livre: duas voltas,
+  // como no enquadramento geral (centraliza e confere de novo a distância)
+  if (!perto) for (let volta = 0; volta < 2; volta++) { mira.add(desvioDoMeio(mira.clone().addScaledVector(dir, d), mira, silhueta.concat(silhuetaMadeira))); d = distanciaQueCabe(dir, pontos, mira); }
+  if (perto) d *= 1.12;
+  // O limite de perto do mouse e do dedo não pode empurrar a câmera de volta
+  controles.minDistance = Math.min(controles.minDistance, d * 0.95);
+  irPara(mira.clone().addScaledVector(dir, d), mira);
+}
+async function rodar() {
+  if (!madeira) return;
+  const minha = ++fichaRodada;
+  const cancelou = () => minha !== fichaRodada;
+  zerar();
+  // O botão continua ativo: apertar de novo recomeça (o foco do teclado não se perde).
+  // A tela e a madeira têm de estar à mostra, e as peças juntas.
+  mostrarGrupo('tela', true);
+  madeira.visible = true;
+  if (alvoSeparar) botaoSeparar.click();
+  // Cada leitura começa da vista geral, de frente
+  direcaoLeitura = null;
+  vistaDaLeitura('geral');
+  await esperar(500); if (cancelou()) return;
+
+  marcar('encosta', 'atual'); zMadeira = Z_ENCOSTA; await esperar(1700); if (cancelou()) return; marcar('encosta', 'feito');
+  marcar('luz', 'atual'); acenderLeds(true); carcacaTransparente(true); pintarTela('lendo', 0.15); await esperar(1600); if (cancelou()) return; marcar('luz', 'feito');
+  marcar('foto', 'atual'); pintarTela('lendo', 0.45); await esperar(1600); if (cancelou()) return; marcar('foto', 'feito');
+  // A IA trabalha e a câmera chega perto da tela, para a espécie ficar legível
+  // (se a pessoa escolheu a distância, aproximando ou arrastando, a câmera fica onde ela deixou)
+  marcar('ia', 'atual'); acenderLeds(false); carcacaTransparente(false); pintarTela('lendo', 0.85);
+  if (vistaLeitura) vistaDaLeitura('perto');
+  await esperar(1700); if (cancelou()) return; marcar('ia', 'feito');
+  marcar('tela', 'atual'); pintarTela('resultado'); await esperar(900); if (cancelou()) return;
+  marcar('tela', 'feito', `Na tela: ${ESPECIE} (${CIENTIFICO}), confiança de ${CONFIANCA}%.`);
+  lis.tela.classList.add('ultimo');
+  estado.className = 'estado ok';
+  estado.textContent = `✓ Sugestão: ${ESPECIE}, com ${CONFIANCA}% de confiança. É um exemplo, não a precisão da IA. Quem confirma a espécie é o especialista.`;
+  rotuloOk(true);
+  // O resultado fica à vista, mesmo no quadro baixo da aba 3D no computador
+  mostrarNoQuadro(estado);
+}
+// No celular o botão mostra só o começo ("Ler"), para caber na fileira com o "Fechar"
+function rotuloOk(deNovo) { botaoOk.innerHTML = '<span>Ler<span class="longo">' + (deNovo ? ' de novo' : ' a madeira') + '</span></span>'; }
+function abrirPainel(abrir) {
+  painel.hidden = !abrir;
+  botaoLeitura.setAttribute('aria-expanded', abrir);
+  document.body.classList.toggle('sim-aberto', abrir);
+  if (abrir) {
+    if (madeira) { madeira.visible = true; mostrarGrupo('tela', true); }
+    // Ao abrir, as peças se juntam e a câmera já vai para a vista da leitura, de frente para a tela
+    if (alvoSeparar) botaoSeparar.click();
+    direcaoLeitura = null;
+    vistaDaLeitura('geral');
+    botaoOk.focus();
+  } else {
+    fichaRodada++; zerar(); voz.textContent = ''; rotuloOk(false); if (madeira) madeira.visible = false;
+    vistaLeitura = null; direcaoLeitura = null;
+    // O quadro saiu: a câmera volta a girar em volta do meio da lanterna montada, e a lanterna volta a usar a tela toda
+    if (esfera) { irPara((alvoCamera || camera.position).clone(), centroMontada); enquadrar(false, true); }
+  }
+}
+// O quadro da leitura muda de altura durante a simulação (um passo por vez): a câmera acompanha, para ele não tampar a lanterna
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (!painel.hidden) reenquadrar(); }).observe(painel);
+botaoLeitura.addEventListener('click', () => { const abrir = painel.hidden; abrirPainel(abrir); if (!abrir) botaoLeitura.focus(); });
+document.getElementById('sim-fechar').addEventListener('click', () => { abrirPainel(false); botaoLeitura.focus(); });
+botaoOk.addEventListener('click', () => rodar());
+
+// ---------- tamanho da tela ----------
+function ajustar() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = innerWidth < innerHeight ? 55 : 40;
+  camera.updateProjectionMatrix();
+  // A tela mudou de tamanho: a lanterna volta a caber nela (sem mudar a distância que a pessoa escolheu)
+  reenquadrar();
+}
+addEventListener('resize', ajustar);
+ajustar();
+
+// ---------- o quadro a quadro ----------
+let antes = performance.now();
+function quadro(agora) {
+  // O tempo desde o quadro anterior, entre 0 e 50 ms: um quadro atrasado não faz a cena pular, e um relógio que volta não a faz andar para trás
+  const dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000));
+  antes = Math.max(antes, agora);
+  if (document.hidden) return;
+  // As peças vão e voltam aos poucos entre a posição montada e a separada
+  separar += (alvoSeparar - separar) * Math.min(1, dt * 6);
+  aplicarSeparacao(separar);
+  // A madeira desce até encostar na frente da lanterna; com "menos movimento" vai direto
+  if (madeira) madeira.position.z = semMovimento ? zMadeira : madeira.position.z + (zMadeira - madeira.position.z) * Math.min(1, dt * 4);
+  // A câmera e o ponto de giro deslizam juntos até o lugar pedido (girar, aproximar, as vistas da leitura)
+  const passo = 1 - Math.pow(0.002, dt);
+  if (alvoCamera) {
+    camera.position.lerp(alvoCamera, passo);
+    if (camera.position.distanceTo(alvoCamera) < tamanho * 0.002) alvoCamera = null;
+  }
+  if (alvoMira) {
+    controles.target.lerp(alvoMira, passo);
+    if (controles.target.distanceTo(alvoMira) < tamanho * 0.002) { controles.target.copy(alvoMira); alvoMira = null; }
+  }
+  controles.update();
+  renderer.render(cena, camera);
+}
+renderer.setAnimationLoop(quadro);
+</script>
+</body>
+</html>

@@ -338,7 +338,7 @@ button{font:inherit;color:inherit}
   .telas::-webkit-scrollbar{display:none}
   .tela{flex:0 0 86%;scroll-snap-align:center}
 }
-/* Os aparelhos como no vídeo de apresentação (módulo RFID e pistola NIR): desenho à esquerda, pontos à direita.
+/* Os aparelhos como no vídeo de apresentação (o módulo RFID; a lanterna NIR, no mesmo estilo): desenho à esquerda, pontos à direita.
    As cores vêm do tema: no claro, fundo creme; no escuro, fundo mata. O vinho do vídeo virou verde, porque no site o vinho é só exceção. */
 .desenho-video{--d-corpo:var(--bloco);--d-borda:var(--areia);--d-tela:var(--sup2);--d-nir:var(--verde);
   display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 36px;align-items:center;background:var(--sup);color:var(--tinta);border:1px solid var(--linha);border-radius:var(--raio);padding:28px 36px;margin-bottom:16px;box-shadow:var(--sombra)}
@@ -361,14 +361,9 @@ button{font:inherit;color:inherit}
 .d-onda{fill:none;stroke:var(--marcador);stroke-width:4}
 .d-peca{fill:var(--dormente)}
 .d-veio{fill:none;stroke:rgba(0,0,0,.2);stroke-width:3}
-.d-pistola{fill:var(--d-corpo);stroke:var(--d-nir);stroke-width:4}
-.d-nir{fill:var(--d-nir)}
-.d-nir-traco{fill:none;stroke:var(--d-nir);stroke-width:6;stroke-linecap:round}
-.d-nir-txt{fill:#C9D6CE}
+/* A luz dos LEDs da lanterna NIR (tracejada, no verde do tema) e os dois botões do cabo, em areia */
 .d-feixe{stroke:var(--d-nir);stroke-width:6;stroke-dasharray:14 10}
-.d-painel{fill:var(--sup2);stroke:var(--linha2);stroke-width:2}
-.d-curva{fill:none;stroke:var(--d-nir);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1000}
-.desenho-video.visto .d-curva{animation:desenha 2.2s ease .4s backwards}
+.d-botao{fill:var(--d-borda)}
 /* As ondas e o feixe piscam quando o desenho entra na tela e param antes de 5 segundos */
 .desenho-video.visto .d-onda path{animation:onda 1.8s ease-in-out 2}
 .desenho-video.visto .d-onda path:nth-child(2){animation-delay:.3s}
@@ -376,9 +371,8 @@ button{font:inherit;color:inherit}
 .desenho-video.visto .d-feixe{animation:feixe 1.2s ease-in-out 3}
 @keyframes onda{50%{opacity:.12}}
 @keyframes feixe{50%{opacity:.4}}
-@keyframes desenha{from{stroke-dashoffset:1000}}
 @media (max-width:760px){.desenho-video{grid-template-columns:1fr;padding:20px 18px}.desenho-video svg{max-height:none}.desenho-video ul{font-size:1rem;gap:12px}}
-/* Desenhos dos aparelhos (fluxo do módulo RFID e esquema do sensor NIR) */
+/* Desenhos dos aparelhos (fluxo e esquemas do módulo RFID) */
 .figura{margin:0;display:grid;gap:8px}
 .figura a{display:block;border-radius:var(--raio);overflow:hidden;border:1px solid var(--linha2);box-shadow:var(--sombra);background:#F3EEE6}
 .figura img{width:100%;height:auto}
@@ -483,7 +477,7 @@ footer .pagina{display:grid;gap:6px}
         <p class="rotulo">Qualidade e gestão ferroviária</p>
         <h1>Rastreamento e controle de dormentes de madeira</h1>
         <p class="tese">O YBYRA acompanha cada peça desde o pedido ao fornecedor, passando pela chegada no pátio, pelo armazém e pela classificação, até o trecho da linha onde ela está e o momento da troca. Cada peça recebe uma etiqueta de rádio (RFID) com um número exclusivo.</p>
-        <p class="situacao"><b>Situação hoje:</b> o sistema já funciona no computador e no celular, com dados de demonstração, e o módulo RFID já lê e grava as etiquetas pelo app, numa versão reduzida. Em desenvolvimento: o módulo RFID definitivo, o carro de inspeção com a câmera, o envio automático da pistola NIR e duas das três IAs.</p>
+        <p class="situacao"><b>Situação hoje:</b> o sistema já funciona no computador e no celular, com dados de demonstração, e o módulo RFID já lê e grava as etiquetas pelo app, numa versão reduzida. Em desenvolvimento: o módulo RFID definitivo, o carro de inspeção com a câmera, a lanterna NIR e duas das três IAs.</p>
         <div class="acoes">
           <a class="botao" href="#fluxo" data-ir="fluxo">Ver o fluxo</a>
           <a class="botao vazado" href="#sistema" data-ir="sistema">Como o sistema funciona</a>
@@ -533,9 +527,9 @@ footer .pagina{display:grid;gap:6px}
       <div class="mapa-site">
         <a href="#fluxo" data-ir="fluxo"><b>Fluxo</b><span>As 13 etapas da peça, os pontos de decisão e os fluxos dos aparelhos.</span></a>
         <a href="#sistema" data-ir="sistema"><b>Sistema</b><span>Como o sistema funciona: as partes, computador e celular, segurança, os cargos e o código da peça.</span></a>
-        <a href="#hardware" data-ir="hardware"><b>Hardware</b><span>O módulo RFID, a pistola NIR e o carro de inspeção, com o desenho e o esquema do módulo e da pistola.</span></a>
+        <a href="#hardware" data-ir="hardware"><b>Hardware</b><span>O módulo RFID, a lanterna NIR e o carro de inspeção, com o desenho e o esquema do módulo e o desenho da lanterna.</span></a>
         <a href="#ias" data-ir="ias"><b>IAs</b><span>A leitura da placa, a IA do dormente e a IA da espécie, e como elas aprendem.</span></a>
-        <a href="#via3d" data-ir="via3d"><b>3D</b><span>Um trecho de via com os dormentes, as etiquetas e o carro de inspeção, e a garra do módulo RFID, com a eletrônica por dentro.</span></a>
+        <a href="#via3d" data-ir="via3d"><b>3D</b><span>Um trecho de via com os dormentes, as etiquetas e o carro de inspeção, a garra do módulo RFID, com a eletrônica por dentro, e a lanterna NIR.</span></a>
         <a href="#design" data-ir="design"><b>Design</b><span>Cores, letras, regras de uso e telas reais do sistema.</span></a>
       </div>
     </div>
@@ -659,10 +653,10 @@ footer .pagina{display:grid;gap:6px}
 
     <div class="secao">
       <h2>Fluxos dos aparelhos</h2>
-      <p class="sub">O módulo RFID lê e grava a etiqueta da peça. A pistola NIR, de infravermelho próximo, mede a luz que a madeira devolve. Escolha o aparelho para ver o fluxo e as etapas em que ele entra.</p>
+      <p class="sub">O módulo RFID lê e grava a etiqueta da peça. A lanterna NIR lê a madeira pela imagem e mostra a espécie na tela. Escolha o aparelho para ver o fluxo e as etapas em que ele entra.</p>
       <div class="escolha" role="group" aria-label="Escolher o aparelho">
         <button type="button" data-ap="rfid" aria-pressed="true">Módulo RFID no celular</button>
-        <button type="button" data-ap="nir" aria-pressed="false">Pistola NIR</button>
+        <button type="button" data-ap="nir" aria-pressed="false">Lanterna NIR</button>
       </div>
       <div class="aparelho" id="ap-rfid">
         <div class="fx-rolo" tabindex="0" aria-label="Fluxo do módulo RFID no celular">
@@ -702,17 +696,18 @@ footer .pagina{display:grid;gap:6px}
         <p class="dica-lado">Arraste para o lado para ver o desenho inteiro.</p>
       </div>
       <div class="aparelho" id="ap-nir" hidden>
-        <div class="fx-rolo" tabindex="0" aria-label="Fluxo da pistola NIR">
+        <!-- A leitura da lanterna NIR: só o que o modelo 3D mostra; a ligação com o sistema ainda está em desenvolvimento -->
+        <div class="fx-rolo" tabindex="0" aria-label="Fluxo da lanterna NIR">
           <div class="fx ativa">
             <div class="fx-bloco">
-              <p class="fx-nome">Medição · na etapa 07, classificação da madeira</p>
+              <p class="fx-nome">Leitura · na etapa 07, classificação da madeira</p>
               <div class="fx-linha">
-                <div class="no ini"><small>Placa ESP32</small>Aciona cada LED separadamente</div><i class="seta"></i>
-                <div class="no"><small>7 LEDs infravermelhos</small>940, 1050, 1200, 1300, 1450, 1550 e 1650 nm</div><i class="seta"></i>
-                <div class="no"><small>Madeira</small>Reflete parte da luz de cada faixa</div><i class="seta"></i>
-                <div class="no"><small>Fotodiodo e amplificador</small>Convertem a luz que volta em sinal elétrico</div><i class="seta"></i>
-                <div class="no"><small>Placa ESP32</small>Mede o sinal de cada faixa</div><i class="seta"></i>
-                <div class="no fim"><small>Etapa 07</small>O especialista informa a espécie e a umidade; o envio automático ainda falta</div>
+                <div class="no ini"><small>Especialista</small>Aponta a lanterna para a madeira</div><i class="seta"></i>
+                <div class="no"><small>Arco dos LEDs</small>Ilumina a madeira</div><i class="seta"></i>
+                <div class="no"><small>Câmera e lente macro</small>Fotografam a madeira de perto</div><i class="seta"></i>
+                <div class="no"><small>IA</small>Sugere a espécie pela imagem</div><i class="seta"></i>
+                <div class="no"><small>Tela da lanterna</small>Mostra a espécie sugerida</div><i class="seta"></i>
+                <div class="no fim"><small>Etapa 07</small>O especialista confirma ou corrige; a ligação com o sistema está em desenvolvimento</div>
               </div>
             </div>
           </div>
@@ -811,7 +806,7 @@ footer .pagina{display:grid;gap:6px}
       <p class="sub">Cinco cargos. Cada um vê só o menu do seu trabalho. Os números são as etapas do fluxo.</p>
       <div class="fileira">
         <div class="cartao"><h3>Operador de pátio</h3><p>Cuida da peça no pátio: acompanha os pedidos, registra a chegada da carga e fotografa a placa do feixe, cadastra cada peça com a etiqueta, guarda nas pilhas, confere os armazéns e separa a peça nova para a troca. Também envia as notas fiscais e o estoque pelas planilhas.</p><p class="mono">Etapas 01 02 03 05 06 12</p></div>
-        <div class="cartao"><h3>Especialista</h3><p>Cuida da qualidade da madeira: verifica cada peça que chega, faz o boletim de recebimento da carga (um PDF), confirma a espécie de cada peça com apoio da pistola NIR, de infravermelho, e gera o relatório ambiental do mês: o estoque de madeira por espécie, para os órgãos ambientais.</p><p class="mono">Etapas 04 07</p></div>
+        <div class="cartao"><h3>Especialista</h3><p>Cuida da qualidade da madeira: verifica cada peça que chega, faz o boletim de recebimento da carga (um PDF), confirma a espécie de cada peça com apoio da lanterna NIR e gera o relatório ambiental do mês: o estoque de madeira por espécie, para os órgãos ambientais.</p><p class="mono">Etapas 04 07</p></div>
         <div class="cartao"><h3>Operador da via</h3><p>Trabalha em campo: acompanha a passagem da noite e o mapa do trecho, vai ver os alertas e registra o que viu com foto, e faz a troca com a peça que o pátio separou, ou recusa com motivo e foto. Não decide o alerta: quem decide é o técnico.</p><p class="mono">Etapas 08 09 13</p></div>
         <div class="cartao"><h3>Técnico</h3><p>Decide no campo: confere o alerta no local e fecha ou descarta, faz a inspeção e dá a nota da peça, pede a troca e, pela regra de hoje, também pode aprová-la, decide as recusas da via e cuida das etiquetas sem cadastro.</p><p class="mono">Etapas 08 09 10 11</p></div>
         <div class="cartao"><h3>Supervisor</h3><p>Acompanha tudo: aprova as trocas, vê pedidos, armazém e via juntos, lê os indicadores e o relatório ambiental e cuida dos cadastros (empresas, contratos, trechos, parâmetros e leitores) e dos usuários.</p><p class="mono">Etapa 11</p></div>
@@ -866,16 +861,16 @@ footer .pagina{display:grid;gap:6px}
     <div class="bloco-titulo">
       <p class="rotulo">Hardware</p>
       <h1>Os aparelhos do sistema</h1>
-      <p>Três aparelhos levam o sistema para perto da madeira: o módulo RFID no celular, a pistola NIR e o carro de inspeção da via. O fluxo de cada um está na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
+      <p>Três aparelhos levam o sistema para perto da madeira: o módulo RFID no celular, a lanterna NIR e o carro de inspeção da via. O fluxo de cada um está na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
       <div class="legenda"><span><span class="estado feito">Implementado</span> funciona hoje</span><span><span class="estado parcial">Parcial</span> uma parte pronta, outra não</span><span><span class="estado andamento">Em desenvolvimento</span> a peça principal ainda em construção</span></div>
     </div>
     <div class="fileira">
       <article class="cartao ia"><div class="cab"><h2>Módulo RFID no celular</h2><span class="estado feito">Implementado</span></div>
           <p>Um aparelho próprio, encaixado no celular, que lê e grava as etiquetas. O celular é a tela.</p>
           <dl><dt>Regra</dt><dd>A gravação é rigorosa: grava, relê e compara. Se não bater, não vale.</dd><dt>Hoje</dt><dd>O protótipo P0, uma versão reduzida, já funciona no app: lê, grava e confere a etiqueta. Usa NFC, de 13,56 MHz.</dd><dt>Próxima versão</dt><dd>O módulo definitivo, em RFID UHF, com a meta de ler a pelo menos 2 metros.</dd></dl></article>
-      <article class="cartao ia"><div class="cab"><h2>Pistola NIR</h2><span class="estado parcial">Parcial</span></div>
-          <p>Um leitor de infravermelho próximo (NIR), apontado para a madeira. Pela luz que ela devolve, estima a espécie, a umidade e propriedades físicas e mecânicas da madeira.</p>
-          <dl><dt>Hoje</dt><dd>O especialista informa na tela de classificação a espécie e a umidade que a pistola mediu; a umidade é obrigatória.</dd><dt>Falta</dt><dd>O aparelho mandar a leitura sozinho para o sistema.</dd></dl></article>
+      <article class="cartao ia"><div class="cab"><h2>Lanterna NIR</h2><span class="estado parcial">Parcial</span></div>
+          <p>Um aparelho de mão que lê a madeira pela imagem, com a IA, e mostra a espécie na tela.</p>
+          <dl><dt>Hoje</dt><dd>O modelo 3D da lanterna está na aba 3D. Na tela de classificação, o especialista informa a espécie.</dd><dt>Em desenvolvimento</dt><dd>A ligação da lanterna com o sistema.</dd></dl></article>
       <article class="cartao ia"><div class="cab"><h2>Carro de inspeção</h2><span class="estado parcial">Parcial</span></div>
           <p>Passa à noite pela via e lê as etiquetas dos dormentes. Os sensores dele medem a posição de cada peça e acusam rachadura e etiqueta que não responde; a câmera filma os dormentes para a IA.</p>
           <dl><dt>Hoje</dt><dd>O sistema já recebe as leituras da passagem; o veículo ainda não existe, e a câmera está em desenvolvimento.</dd></dl></article>
@@ -962,46 +957,48 @@ footer .pagina{display:grid;gap:6px}
       </div>
     </div>
 
+    <!-- A lanterna NIR (a lanterna é o aparelho NIR agora; a pistola de fotodiodo saiu e o esquema dela deixou de ser mostrado).
+         Só o que o modelo 3D (lanterna_montagem.step) mostra; a ligação com o sistema e onde a IA roda ainda estão em definição. -->
     <div class="secao">
-      <h2>Pistola NIR</h2>
-      <p class="sub">A pistola ilumina a madeira com sete faixas de infravermelho e mede a luz que volta em cada uma. O fluxo da medição está na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
+      <h2>Lanterna NIR</h2>
+      <p class="sub">A lanterna lê a madeira pela imagem, com a IA, e mostra a espécie na tela. O modelo 3D está na aba <a href="#via3d" data-ir="via3d">3D</a>, e o fluxo da leitura, na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
       <div class="desenho-video">
-        <svg viewBox="20 140 920 650" role="img" aria-label="Desenho: a pistola NIR aponta um feixe de infravermelho para o dormente. Ao lado, um gráfico ilustrativo do espectro da luz que volta da madeira, de 940 a 1650 nm.">
-          <g transform="translate(40 160)">
-            <rect class="d-pistola" x="0" y="0" width="300" height="90" rx="22"/>
-            <rect class="d-nir" x="292" y="22" width="34" height="46" rx="8"/>
-            <path class="d-pistola" d="M70 86 L150 86 L128 260 Q124 280 100 280 L64 280 Q44 280 48 258 Z"/>
-            <path class="d-nir-traco" d="M150 100 Q176 120 152 150"/>
-            <text class="d-nir-txt" x="150" y="57" text-anchor="middle" font-size="28" font-weight="700">NIR</text>
+        <!-- O mesmo estilo do desenho do módulo RFID: a lanterna de lado (2,5 px por mm do modelo 3D), a luz dos LEDs e a madeira -->
+        <svg viewBox="20 90 880 400" role="img" aria-label="Desenho: a lanterna NIR, vista de lado, com a frente larga voltada para a madeira e a luz dos LEDs entre as duas. Na tela do cabo, a espécie sugerida, num exemplo: Jatobá.">
+          <path class="d-corpo" d="M75 200 H405 C445 200 465 137 505 137 H650 V413 H505 C465 413 445 350 405 350 H75 Q40 350 40 315 V235 Q40 200 75 200 Z"/>
+          <rect class="d-conector" x="66" y="245" width="60" height="60" rx="6"/>
+          <rect class="d-botao" x="148" y="235" width="30" height="30" rx="4"/>
+          <rect class="d-botao" x="148" y="285" width="30" height="30" rx="4"/>
+          <rect class="d-tela" x="200" y="212" width="192" height="126" rx="6"/>
+          <text class="d-rotulo" x="296" y="244" text-anchor="middle" font-size="20">Espécie sugerida</text>
+          <text class="d-txt" x="296" y="292" text-anchor="middle" font-size="40" font-weight="700">Jatobá</text>
+          <text class="d-rotulo" x="296" y="326" text-anchor="middle" font-size="20">exemplo</text>
+          <line class="d-feixe" x1="660" y1="200" x2="738" y2="200"/>
+          <line class="d-feixe" x1="660" y1="275" x2="738" y2="275"/>
+          <line class="d-feixe" x1="660" y1="350" x2="738" y2="350"/>
+          <!-- O rótulo da luz fica acima da madeira, que começa mais abaixo, para nenhum dos dois cobrir o outro -->
+          <text class="d-rotulo" x="699" y="112" text-anchor="middle" font-size="22">Luz dos LEDs</text>
+          <g transform="translate(748 128)">
+            <rect class="d-peca" width="110" height="300" rx="6"/>
+            <path class="d-veio" d="M20 12 Q12 150 20 288 M42 12 Q34 150 42 288 M66 12 Q58 150 66 288 M88 12 Q80 150 88 288"/>
           </g>
-          <line class="d-feixe" x1="366" y1="205" x2="600" y2="265"/>
-          <g transform="translate(560 230)">
-            <rect class="d-peca" width="360" height="70" rx="6"/>
-            <path class="d-veio" d="M12 14 Q180 6 348 14 M12 30 Q180 22 348 30 M12 48 Q180 40 348 48"/>
-          </g>
-          <text class="d-rotulo" x="740" y="350" text-anchor="middle" font-size="24">A madeira</text>
-          <rect class="d-painel" x="540" y="470" width="380" height="300" rx="12"/>
-          <text class="d-rotulo" x="560" y="510" font-size="22">Espectro (ilustrativo)</text>
-          <polyline class="d-curva" pathLength="1000" points="560.0,670.0 568.7,674.9 577.4,678.4 586.2,679.6 594.9,677.9 603.6,672.8 612.3,664.7 621.0,654.0 629.7,641.5 638.5,629.1 647.2,619.5 655.9,615.6 664.6,619.0 673.3,629.0 682.1,642.5 690.8,655.4 699.5,664.6 708.2,668.6 716.9,668.2 725.6,664.9 734.4,660.5 743.1,655.6 751.8,649.8 760.5,643.4 769.2,638.0 777.9,637.0 786.7,642.6 795.4,652.9 804.1,663.1 812.8,669.1 821.5,669.8 830.3,667.0 839.0,663.3 847.7,660.6 856.4,660.1 865.1,662.2 873.8,666.2 882.6,671.2 891.3,676.0 900.0,679.1"/>
-          <text class="d-rotulo" x="560" y="750" font-size="20">940 nm</text>
-          <text class="d-rotulo" x="900" y="750" font-size="20" text-anchor="end">1650 nm</text>
+          <text class="d-rotulo" x="803" y="464" text-anchor="middle" font-size="24">A madeira</text>
         </svg>
         <ul>
-          <li>Aponta para a madeira e lê a luz que volta, em sete faixas de infravermelho próximo</li>
-          <li>Com essa luz, estima a espécie, a umidade e propriedades físicas e mecânicas da madeira</li>
-          <li>Ajuda o especialista a classificar a peça</li>
+          <li>Aparelho de mão: lê a madeira pela imagem, com a IA</li>
+          <li>Os LEDs do arco iluminam a madeira, e a câmera fotografa de perto, pela lente macro</li>
+          <li>A tela mostra a espécie sugerida; quem confirma é o especialista</li>
+          <li>A ligação com o sistema está em desenvolvimento</li>
         </ul>
       </div>
-      <div class="figura-rolo" tabindex="0" aria-label="Esquema elétrico da pistola NIR">
-        <figure class="figura esquema"><a href="assets/esquema-sensor-nir.png"><img src="assets/esquema-sensor-nir.png" alt="Esquema elétrico da pistola NIR: placa ESP32, sete LEDs infravermelhos e o fotodiodo." width="1365" height="675" loading="lazy"></a><figcaption>Esquema elétrico da pistola NIR, versão 1.0.</figcaption></figure>
-      </div>
-      <p class="dica-lado">Arraste para o lado para ver o esquema inteiro.</p>
       <div class="pecas-esquema em-linha">
-        <p class="rotulo">O que tem no esquema</p>
+        <p class="rotulo">O que tem na lanterna</p>
         <dl>
-          <div><dt>Placa ESP32</dt><dd>Aciona os LEDs, um de cada vez, e mede o sinal.</dd></div>
-          <div><dt>7 LEDs infravermelhos</dt><dd>De 940 a 1650 nm, cada um acionado por um transistor.</dd></div>
-          <div><dt>Fotodiodo e amplificador</dt><dd>Recebem a luz que volta da madeira e a convertem em sinal elétrico.</dd></div>
+          <div><dt>Placa ESP32-S3 com câmera OV5640</dt><dd>Fotografa a madeira de perto. A placa tem duas entradas USB-C.</dd></div>
+          <div><dt>Lente macro 0,45x</dt><dd>Grande-angular com macro, na frente da câmera.</dd></div>
+          <div><dt>Arco dos LEDs</dt><dd>Em volta da lente, onde ficam os LEDs que iluminam a madeira.</dd></div>
+          <div><dt>Tela TFT de 2,8 polegadas (ILI9341)</dt><dd>Mostra a espécie sugerida. Tem o encaixe do cartão SD.</dd></div>
+          <div><dt>Dois botões e a chave liga-desliga</dt><dd>Um botão azul e um vermelho, embaixo da tela, e a chave perto do fim do cabo.</dd></div>
         </dl>
       </div>
     </div>
@@ -1026,7 +1023,7 @@ footer .pagina{display:grid;gap:6px}
           <dl><dt>Regra</dt><dd>A IA nunca fecha um alerta: quem confere no local e fecha é o técnico.</dd><dt>Hoje</dt><dd>Em desenvolvimento, começando por um banco de fotos de exemplo. O sistema já está pronto para receber as detecções.</dd></dl></article>
       <article class="cartao ia"><div class="cab"><h2>IA da espécie</h2><span class="estado andamento">Em desenvolvimento</span></div>
           <p>Pela foto da madeira, sugere a espécie ao especialista na classificação, na etapa 07.</p>
-          <dl><dt>Regra</dt><dd>O especialista confirma ou corrige; a sugestão nunca entra sozinha.</dd><dt>Hoje</dt><dd>Em desenvolvimento, começando com poucas espécies e cerca de 300 fotos. Por enquanto vai por foto; a leitura da pistola NIR fica para depois.</dd></dl></article>
+          <dl><dt>Regra</dt><dd>O especialista confirma ou corrige; a sugestão nunca entra sozinha.</dd><dt>Hoje</dt><dd>Em desenvolvimento, começando com poucas espécies e cerca de 300 fotos. A lanterna NIR, que lê a madeira pela imagem, também está em desenvolvimento.</dd></dl></article>
     </div>
     <p class="dica-lado">Arraste para o lado para ver as três.</p>
 
@@ -1051,24 +1048,37 @@ footer .pagina{display:grid;gap:6px}
     <div class="bloco-titulo">
       <p class="rotulo">Visualização</p>
       <h1>Em 3D</h1>
-      <p>Duas cenas: um trecho de via e a garra do módulo RFID. Gire e aproxime com o mouse, os dedos, os botões da cena ou o teclado (setas, + e −). A pistola NIR entra quando tiver o modelo 3D.</p>
+      <p>Três cenas: um trecho de via, a garra do módulo RFID e a lanterna NIR. Gire e aproxime com o mouse, os dedos, os botões da cena ou o teclado (setas, + e −).</p>
     </div>
-    <!-- Um botão por cena: a via (3d.html) ou a garra (garra3d.html). Só a escolhida carrega, no mesmo quadro. -->
+    <!-- Um botão por cena: a via (3d.html), a garra (garra3d.html) ou a lanterna (lanterna3d.html). Só a escolhida carrega, no mesmo quadro. -->
     <div class="escolha" role="group" aria-label="Escolher a cena 3D">
       <button type="button" data-cena="via" aria-pressed="true">A via</button>
       <button type="button" data-cena="garra" aria-pressed="false">A garra</button>
+      <button type="button" data-cena="lanterna" aria-pressed="false">A lanterna</button>
     </div>
     <div class="cena3d" id="cena3d"><p>Carregando a cena…</p></div>
     <!-- O texto de cada cena vai embaixo do quadro: assim o quadro sobe na página e cabe em telas mais baixas -->
     <p class="obs" id="obs-cena" style="margin:10px 0 0">Toque num dormente, ou abra a lista, para ver a ficha. A etiqueta que não responde fica cinza, com "?". Dados de exemplo.</p>
-    <!-- O que o 3D mostra (sem foto, em linha como o quadro da pistola NIR): só aparece com "A garra" escolhida -->
-    <div id="texto-garra" hidden>
+    <!-- O que o 3D mostra (sem foto, em linha como o quadro da lanterna NIR na aba Hardware): um bloco por cena, e só o da cena escolhida aparece
+         (data-texto-cena diz de qual cena é o bloco; a via não tem bloco) -->
+    <div id="texto-garra" data-texto-cena="garra" hidden>
       <div class="pecas-esquema em-linha">
         <p class="rotulo">O que o 3D mostra</p>
         <dl>
           <div><dt>As três peças da garra</dt><dd>A cama segura a placa, e a tampa fecha o fundo. A gaveta é a peça lateral.</dd></div>
           <div><dt>A eletrônica por dentro</dt><dd>O leitor NFC vermelho e a ESP32-C3, sobre a placa, na posição do módulo de verdade.</dd></div>
           <div><dt>O cadastro de uma etiqueta</dt><dd>Aperte "Cadastro de etiqueta" na cena para ver o módulo ler, gravar e conferir uma etiqueta. É uma simulação, com um número de exemplo.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <!-- A lanterna: só o que o arquivo 3D mostra (lanterna_montagem.step) e a leitura simulada -->
+    <div id="texto-lanterna" data-texto-cena="lanterna" hidden>
+      <div class="pecas-esquema em-linha">
+        <p class="rotulo">O que o 3D mostra</p>
+        <dl>
+          <div><dt>O cabo</dt><dd>A tela TFT de 2,8 polegadas, o botão azul, o botão vermelho e a chave liga-desliga. A carcaça tem duas metades.</dd></div>
+          <div><dt>A frente larga</dt><dd>A placa ESP32-S3 com a câmera OV5640, atrás de uma lente macro, e em volta da lente o arco onde ficam os LEDs. A frente é aberta, com a lente no fundo.</dd></div>
+          <div><dt>A leitura da madeira</dt><dd>Aperte "Leitura da madeira" na cena para ver a tela mostrar "Lendo…" e depois a espécie sugerida, com a confiança. É uma simulação, com dados de exemplo; quem confirma a espécie é o especialista.</dd></div>
         </dl>
       </div>
     </div>
@@ -1230,11 +1240,13 @@ footer .pagina{display:grid;gap:6px}
   addEventListener('resize', () => requestAnimationFrame(conferirRolos));
   if (document.fonts) document.fonts.ready.then(conferirRolos);
 
-  // As cenas da aba 3D: a via (com os dormentes e o carro) e a garra (o modelo montagem.step, em três peças).
-  // Cada uma tem a página, o nome para o leitor de tela e o texto que vai acima do quadro.
+  // As cenas da aba 3D: a via (com os dormentes e o carro), a garra (o modelo montagem.step, em três peças)
+  // e a lanterna NIR (o modelo lanterna_montagem.step, com a tela, a câmera e a lente macro).
+  // Cada uma tem a página, o nome para o leitor de tela e o texto que vai embaixo do quadro.
   const CENAS = {
     via: { pagina: '3d.html', titulo: 'A via em 3D', texto: 'Toque num dormente, ou abra a lista, para ver a ficha. A etiqueta que não responde fica cinza, com "?". Dados de exemplo.' },
     garra: { pagina: 'garra3d.html', titulo: 'A garra em 3D', texto: 'A garra tem três peças (cama, gaveta e tampa) e o leitor RFID por dentro. Separe as peças, esconda uma ou abra o "Cadastro de etiqueta" (simulação).' },
+    lanterna: { pagina: 'lanterna3d.html', titulo: 'A lanterna NIR em 3D', texto: 'A lanterna NIR tem a carcaça em duas metades, a tela, a câmera com a lente macro, o arco dos LEDs, dois botões e a chave. Separe as peças, esconda uma ou abra a "Leitura da madeira" (simulação).' },
   };
   let cenaAtual = 'via';
   // No computador (tela com mais de 900 px de largura), o quadro 3D ocupa o que sobra da tela abaixo do texto
@@ -1255,7 +1267,8 @@ footer .pagina{display:grid;gap:6px}
     botoesCena.forEach((o) => o.setAttribute('aria-pressed', o === b));
     const cena = CENAS[cenaAtual];
     document.getElementById('obs-cena').textContent = cena.texto;
-    document.getElementById('texto-garra').hidden = cenaAtual !== 'garra';
+    // O "O que o 3D mostra" de cada cena: só o da escolhida aparece
+    document.querySelectorAll('[data-texto-cena]').forEach((bloco) => { bloco.hidden = bloco.dataset.textoCena !== cenaAtual; });
     requestAnimationFrame(alturaCena); // o texto de cima mudou de tamanho
     // Troca a página do quadro sem criar um passo no histórico: assim o Voltar do navegador
     // não volta o quadro para a outra cena enquanto o botão e o texto continuam nesta
@@ -1325,7 +1338,7 @@ footer .pagina{display:grid;gap:6px}
     ['Verificação de qualidade', 'Especialista', 'Especialista', 'Peça a peça. Ataque biológico (fungo ou inseto) ou rachadura reprova sozinho: a etiqueta é desativada e a peça volta ao fornecedor.', 'Módulo RFID'],
     ['Conferência', 'Operador de pátio', 'Op. pátio', 'O operador lê as etiquetas do lote com o celular e vê quais peças responderam e quais não. Cada armazém também é conferido, pilha a pilha.', 'Módulo RFID'],
     ['Armazém', 'Operador de pátio', 'Op. pátio', 'A peça vai para uma pilha. Sai primeiro a que entrou primeiro.', 'Módulo RFID'],
-    ['Classificação da madeira', 'Especialista', 'Especialista', 'O especialista confirma a espécie que veio na placa ou corrige. A classe não muda com a espécie: ela vem do pedido (1ª para a via com mais trens, 2ª para o pátio). Com a pistola NIR, a umidade é obrigatória.', 'Pistola NIR (infravermelho próximo)'],
+    ['Classificação da madeira', 'Especialista', 'Especialista', 'O especialista confirma a espécie que veio na placa ou corrige. A classe não muda com a espécie: ela vem do pedido (1ª para a via com mais trens, 2ª para o pátio). Com a lanterna NIR, o sistema também pede a umidade.', 'Lanterna NIR'],
     ['Passagem da noite', 'Operador da via e técnico', 'Op. via e técnico', 'Daqui até a etapa 11, a peça é a que já está na via. À noite, o carro de inspeção passa pela linha e lê as etiquetas; no futuro, também filma os dormentes.', 'Carro de inspeção'],
     ['Alertas', 'Operador da via e técnico', 'Op. via e técnico', 'Um alerta abre quando os sensores do carro acusam rachadura, peça fora de posição ou etiqueta que não responde e, no futuro, quando a câmera vir rachadura, fenda ou quebra. O operador da via vai ao ponto e registra o que viu, com foto.', 'Carro de inspeção'],
     ['Inspeção', 'Técnico', 'Técnico', 'O técnico vai ao ponto, segue a lista de conferência com foto e dá a nota da peça: Bom, Regular, Ruim ou Crítico. Se a peça for reprovada, ele pede a troca.', 'Módulo RFID'],
@@ -1376,7 +1389,7 @@ footer .pagina{display:grid;gap:6px}
   const escolhas = [...document.querySelectorAll('[data-fx]')];
   escolhas.forEach((b) => b.addEventListener('click', () => {
     escolhas.forEach((o) => o.setAttribute('aria-pressed', o === b));
-    // Só os três fluxogramas dos pontos de decisão trocam; os fluxos do RFID e do NIR ficam sempre à mostra.
+    // Só os três fluxogramas dos pontos de decisão trocam; os fluxos do RFID e da lanterna NIR ficam sempre à mostra.
     document.querySelectorAll('#decisoes .fx').forEach((f) => f.classList.toggle('ativa', f.id === 'fx-' + b.dataset.fx));
     document.getElementById('decisoes').scrollLeft = 0;
     requestAnimationFrame(conferirRolos);
