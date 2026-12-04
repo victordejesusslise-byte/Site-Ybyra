@@ -957,8 +957,8 @@ footer .pagina{display:grid;gap:6px}
       </div>
     </div>
 
-    <!-- A lanterna NIR (a lanterna é o aparelho NIR agora; a pistola de fotodiodo saiu e o esquema dela deixou de ser mostrado).
-         Só o que o modelo 3D (lanterna_montagem.step) mostra; a ligação com o sistema e onde a IA roda ainda estão em definição. -->
+    <!-- A lanterna NIR: o desenho e o quadro mostram só o que o modelo 3D (lanterna_montagem.step) tem; no fim, os dois esquemas elétricos
+         (a lanterna e o sensor NIR), como o Victor mandou em 03/12/2026. A ligação com o sistema e onde a IA roda ainda estão em definição. -->
     <div class="secao">
       <h2>Lanterna NIR</h2>
       <p class="sub">A lanterna lê a madeira pela imagem, com a IA, e mostra a espécie na tela. O modelo 3D está na aba <a href="#via3d" data-ir="via3d">3D</a>, e o fluxo da leitura, na aba <a href="#fluxo" data-ir="fluxo">Fluxo</a>.</p>
@@ -1000,6 +1000,39 @@ footer .pagina{display:grid;gap:6px}
           <div><dt>Tela TFT de 2,8 polegadas (ILI9341)</dt><dd>Mostra a espécie sugerida. Tem o encaixe do cartão SD.</dd></div>
           <div><dt>Dois botões e a chave liga-desliga</dt><dd>Um botão azul e um vermelho, embaixo da tela, e a chave perto do fim do cabo.</dd></div>
         </dl>
+      </div>
+      <!-- Os dois esquemas elétricos da lanterna NIR (EasyEDA, versão 1.0), recortados sem o quadro de assinatura:
+           a lanterna (câmera, tela e LEDs) e o sensor NIR (7 faixas de infravermelho). Um botão para cada; só o escolhido fica à mostra. -->
+      <div class="escolha" role="group" aria-label="Escolher o esquema da lanterna" style="margin-top:16px">
+        <button type="button" data-esq="lanterna" aria-pressed="true">A lanterna: câmera, tela e LEDs</button>
+        <button type="button" data-esq="sensor-nir" aria-pressed="false">O sensor NIR: 7 faixas</button>
+      </div>
+      <div class="esquema-lado versao-esq" id="esq-lanterna">
+        <figure class="figura esquema"><a href="assets/esquema-lanterna-nir.png"><img src="assets/esquema-lanterna-nir.png" alt="Esquema elétrico da lanterna: placa ESP32-S3 com câmera, tela ILI9341, oito LEDs com o transistor BC337, dois botões, três baterias 18650 com o carregador TP4056 e o MT3608, que sobe para 5 V." width="2400" height="1308" loading="lazy"></a><figcaption>Esquema elétrico da lanterna, versão 1.0, de 03/12/2026. Toque para ampliar.</figcaption></figure>
+        <div class="pecas-esquema">
+          <p class="rotulo">O que tem no esquema</p>
+          <dl>
+            <div><dt>ESP32-S3 com câmera (Freenove N16R8)</dt><dd>A placa com a câmera, que comanda a tela, os LEDs e os botões.</dd></div>
+            <div><dt>Tela ILI9341 de 2,8 polegadas</dt><dd>Ligada pelo SPI: CS no pino 2, RESET no 42, DC no 1, MOSI no 21 e SCK no 47.</dd></div>
+            <div><dt>8 LEDs, com 100&nbsp;Ω cada</dt><dd>Acendem juntos pelo transistor BC337, que o pino 39 liga pelo R9, de 330&nbsp;Ω.</dd></div>
+            <div><dt>Dois botões</dt><dd>O gatilho, no pino 38, e o modo, no pino 41.</dd></div>
+            <div><dt>Três baterias 18650</dt><dd>Carregadas pelo módulo TP4056, pela entrada USB-C; a chave liga e desliga.</dd></div>
+            <div><dt>MT3608</dt><dd>Sobe a tensão das baterias para 5&nbsp;V, que alimenta a placa e os LEDs.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="esquema-lado versao-esq" id="esq-sensor-nir" hidden>
+        <figure class="figura esquema"><a href="assets/esquema-sensor-nir.png"><img src="assets/esquema-sensor-nir.png" alt="Esquema elétrico do sensor NIR: placa ESP32, sete LEDs infravermelhos de 940 a 1650 nm, cada um com o seu transistor AO3400, o fotodiodo MTPD1346D-100 e o amplificador TL072." width="2400" height="1209" loading="lazy"></a><figcaption>Esquema elétrico do sensor NIR, versão 1.0, de 26/10/2026. Toque para ampliar.</figcaption></figure>
+        <div class="pecas-esquema">
+          <p class="rotulo">O que tem no esquema</p>
+          <dl>
+            <div><dt>ESP32 DevKit V1</dt><dd>Liga cada LED por um pino próprio e lê o sinal do fotodiodo no pino D34.</dd></div>
+            <div><dt>7 LEDs infravermelhos</dt><dd>Um por faixa: 940, 1050, 1200, 1300, 1450, 1550 e 1650&nbsp;nm, cada um com o seu resistor, de 75 a 84&nbsp;Ω.</dd></div>
+            <div><dt>7 transistores AO3400</dt><dd>Um por LED, ligado pela placa com um resistor de 220&nbsp;Ω.</dd></div>
+            <div><dt>Fotodiodo MTPD1346D-100</dt><dd>Recebe a luz que volta da madeira.</dd></div>
+            <div><dt>Amplificador TL072</dt><dd>Uma metade transforma o sinal do fotodiodo em tensão (R24, de 1&nbsp;MΩ, com C2, de 2,2&nbsp;pF); a outra dá a referência, metade do 3,3&nbsp;V.</dd></div>
+          </dl>
+        </div>
       </div>
     </div>
   </div>
@@ -1401,12 +1434,17 @@ footer .pagina{display:grid;gap:6px}
     document.querySelectorAll('.aparelho').forEach((p) => { p.hidden = p.id !== 'ap-' + b.dataset.ap; });
     requestAnimationFrame(conferirRolos);
   }));
-  // Os esquemas do módulo RFID: o protótipo P0 (hoje) ou o módulo UHF (próxima versão); só o escolhido fica à mostra.
-  const esquemas = [...document.querySelectorAll('[data-esq]')];
-  esquemas.forEach((b) => b.addEventListener('click', () => {
-    esquemas.forEach((o) => o.setAttribute('aria-pressed', o === b));
-    document.querySelectorAll('.versao-esq').forEach((p) => { p.hidden = p.id !== 'esq-' + b.dataset.esq; });
-  }));
+  // Os esquemas de cada aparelho (módulo RFID: P0 ou UHF; lanterna NIR: a lanterna ou o sensor); só o escolhido fica à mostra.
+  // Cada grupo de botões troca só os esquemas da própria seção, para um aparelho não esconder os do outro.
+  document.querySelectorAll('.escolha').forEach((grupo) => {
+    const esquemas = [...grupo.querySelectorAll('[data-esq]')];
+    if (!esquemas.length) return;
+    const secao = grupo.closest('.secao');
+    esquemas.forEach((b) => b.addEventListener('click', () => {
+      esquemas.forEach((o) => o.setAttribute('aria-pressed', o === b));
+      secao.querySelectorAll('.versao-esq').forEach((p) => { p.hidden = p.id !== 'esq-' + b.dataset.esq; });
+    }));
+  });
   // O fluxograma se desenha na ordem do caminho.
   document.querySelectorAll('.fx').forEach((f) => [...f.querySelectorAll('.no,.dec,.seta,.haste')].forEach((el, i) => el.style.setProperty('--i', i)));
 
